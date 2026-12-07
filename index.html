@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Wallet Security Analysis — Interactive Visual Lab</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-alt: #1c222b;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.16);
+      --hw-color: #3fb950;
+      --hw-soft: rgba(63, 185, 80, 0.16);
+      --sw-color: #d2a8ff;
+      --sw-soft: rgba(210, 168, 255, 0.16);
+      --warn: #d29922;
+      --warn-soft: rgba(210, 153, 34, 0.16);
+      --danger: #f85149;
+      --danger-soft: rgba(248, 81, 73, 0.16);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f6;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --text-muted: #59636e;
+      --accent: #0969da;
+      --accent-soft: rgba(9, 105, 218, 0.12);
+      --hw-color: #1a7f37;
+      --hw-soft: rgba(26, 127, 55, 0.12);
+      --sw-color: #8250df;
+      --sw-soft: rgba(130, 80, 223, 0.12);
+      --warn: #9a6700;
+      --warn-soft: rgba(154, 103, 0, 0.12);
+      --danger: #cf222e;
+      --danger-soft: rgba(207, 34, 46, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 20px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .title-group h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 3px; }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; white-space: nowrap;
+    }
+    .badge-live { background: var(--hw-soft); color: var(--hw-color); border: 1px solid var(--hw-color); }
+    .badge-hw { background: var(--hw-soft); color: var(--hw-color); }
+    .badge-sw { background: var(--sw-soft); color: var(--sw-color); }
+    .badge-mod { background: var(--warn-soft); color: var(--warn); }
+
+    button {
+      font-family: inherit; cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); border-radius: 8px;
+      padding: 7px 12px; font-size: 0.84rem; font-weight: 500;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.btn-danger:hover { border-color: var(--danger); color: var(--danger); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 8px; background: var(--surface);
+      border: 1px solid var(--border); color: var(--text-muted); font-weight: 600;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+    }
+    .stat-label { font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.7rem; font-weight: 700; margin-top: 3px; }
+    .stat-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    h2 { font-size: 1.2rem; margin: 20px 0 10px; font-weight: 650; }
+    h3 { font-size: 1rem; margin-bottom: 6px; font-weight: 600; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .search-input, .select-input {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 8px 11px; font-size: 0.86rem; font-family: inherit;
+    }
+    .search-input { flex: 1; min-width: 210px; }
+    .select-input { min-width: 185px; }
+
+    .filter-group { display: inline-flex; gap: 6px; }
+    .filter-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .table-wrap {
+      overflow-x: auto; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; text-align: left; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th {
+      background: var(--surface-alt); font-weight: 600; color: var(--text-muted);
+      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+    }
+
+    tbody tr.wallet-row { cursor: pointer; }
+    tbody tr.wallet-row:hover { background: var(--surface-alt); }
+    tr.detail-row { display: none; background: var(--surface-alt); }
+    tr.detail-row.open { display: table-row; }
+    tr.detail-row td { padding: 14px 16px; }
+
+    .editor-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px; margin-bottom: 12px;
+    }
+    .slider-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 0.78rem;
+    }
+    .slider-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .slider-head span { color: var(--text-muted); font-family: var(--font-mono); }
+    .slider-card input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .score-pill {
+      display: inline-block; min-width: 44px; text-align: center;
+      padding: 3px 7px; border-radius: 6px; font-family: var(--font-mono);
+      font-weight: 700; font-size: 0.82rem;
+    }
+    .score-high { background: var(--hw-soft); color: var(--hw-color); }
+    .score-mid { background: var(--accent-soft); color: var(--accent); }
+    .score-warn { background: var(--warn-soft); color: var(--warn); }
+    .score-low { background: var(--danger-soft); color: var(--danger); }
+
+    .code-tag {
+      font-family: var(--font-mono); font-size: 0.75rem;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 5px; white-space: nowrap;
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px;
+    }
+
+    /* RADAR LAYOUT */
+    .radar-layout {
+      display: grid; grid-template-columns: minmax(320px, 1.15fr) minmax(300px, 1fr);
+      gap: 18px; align-items: start;
+    }
+    @media (max-width: 900px) { .radar-layout { grid-template-columns: 1fr; } }
+
+    .svg-container { width: 100%; display: flex; justify-content: center; align-items: center; }
+    .radar-svg { width: 100%; max-width: 520px; height: auto; display: block; }
+
+    .legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; margin-top: 10px; justify-content: center; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+    /* SCATTER & QUADRANT */
+    .plots-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px; margin-top: 14px;
+    }
+    @media (max-width: 560px) { .plots-grid { grid-template-columns: 1fr; } }
+
+    .plot-svg { width: 100%; height: auto; display: block; }
+    .plot-dot { cursor: pointer; transition: r 0.12s; }
+    .plot-dot:hover { stroke: var(--text); stroke-width: 2; }
+
+    .tooltip {
+      position: fixed; pointer-events: none; z-index: 999;
+      background: var(--surface); border: 1px solid var(--accent);
+      color: var(--text); padding: 9px 12px; border-radius: 8px;
+      font-size: 0.8rem; max-width: 280px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      display: none;
+    }
+    .tooltip strong { font-size: 0.88rem; display: block; margin-bottom: 3px; }
+    .tooltip .tt-meta { color: var(--text-muted); font-size: 0.76rem; margin-bottom: 5px; }
+
+    /* HEATMAP */
+    .hm-cell {
+      text-align: center; font-family: var(--font-mono); font-weight: 700;
+      font-size: 0.8rem; border-radius: 4px; padding: 5px 6px;
+    }
+    .hm-1 { background: rgba(248, 81, 73, 0.35); color: #ff7b72; }
+    .hm-2 { background: rgba(210, 153, 34, 0.30); color: #e3b341; }
+    .hm-3 { background: rgba(88, 166, 255, 0.22); color: #79c0ff; }
+    .hm-4 { background: rgba(63, 185, 80, 0.22); color: #56d364; }
+    .hm-5 { background: rgba(63, 185, 80, 0.44); color: #7ee787; }
+    [data-theme="light"] .hm-1 { color: #a40e26; }
+    [data-theme="light"] .hm-2 { color: #7d4e00; }
+    [data-theme="light"] .hm-3 { color: #0550ae; }
+    [data-theme="light"] .hm-4 { color: #116329; }
+    [data-theme="light"] .hm-5 { color: #0b461d; }
+
+    .weights-panel {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px; margin-bottom: 20px;
+    }
+
+    footer {
+      margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--border);
+      color: var(--text-muted); font-size: 0.8rem;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="tooltip" class="tooltip" role="tooltip"></div>
+
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Crypto Wallet Security Analysis — Interactive Visual Lab</h1>
+        <p class="subtitle">Dynamic Vanilla JS Scoring Engine · Individual Radar Plots · Scatter &amp; Quadrant Plots · Category &amp; Risk Heatmap</p>
+      </div>
+      <div class="header-actions">
+        <span id="modBadge" class="badge badge-live">Live Dynamic Engine</span>
+        <button id="exportBtn" type="button">Export JSON</button>
+        <button id="resetBtn" type="button" class="btn-danger">Reset Baseline</button>
+        <button id="themeToggle" type="button">Light / Dark</button>
+      </div>
+    </header>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <nav class="tabs" role="tablist" aria-label="Analysis Views">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="radar">1. Individual Radar &amp; Live Editor</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="plots">2. Scatter &amp; Quadrant Plots</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="extra">3. Category Benchmarks &amp; Heatmap</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="matrix">4. Full Scored Table (65)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="weights">5. Dynamic Weights &amp; Rubric</button>
+    </nav>
+
+    <!-- TAB 1: INDIVIDUAL RADAR & LIVE EDITOR -->
+    <section id="tab-radar" class="panel active" role="tabpanel">
+      <div class="controls">
+        <label style="font-size:0.84rem;color:var(--text-muted)">Primary Wallet:</label>
+        <select id="radarPrimary" class="select-input" style="min-width:250px"></select>
+        <label style="font-size:0.84rem;color:var(--text-muted)">Compare Overlay (Optional):</label>
+        <select id="radarCompare" class="select-input" style="min-width:230px"></select>
+        <label style="font-size:0.84rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="radarWeightMode"> Weight-Scaled Radar (Vault Profile)
+        </label>
+      </div>
+
+      <div class="radar-layout">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div>
+              <h3 id="radarTitle" style="margin:0;">Wallet Radar</h3>
+              <div id="radarSub" style="font-size:0.82rem;color:var(--text-muted);"></div>
+            </div>
+            <div id="radarScoreBadges" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+          <div class="svg-container">
+            <svg id="radarSvg" class="radar-svg" viewBox="0 0 500 470" role="img" aria-label="12-Criterion Wallet Radar Plot"></svg>
+          </div>
+          <div class="legend-row" id="radarLegend"></div>
+          <div id="radarEvidence" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:0.84rem;color:var(--text-muted);"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;">Live Criterion Editor (Updates All Plots)</h3>
+            <button id="resetSingleBtn" type="button" style="padding:4px 9px;font-size:0.78rem;">Reset This Wallet</button>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">
+            Drag any slider (1–5) to test "what-if" scenarios. Radar, Scatter, Quadrant, Heatmap, and Table update instantly and save to browser storage.
+          </p>
+          <div id="radarSliders" class="editor-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCATTER & QUADRANT PLOTS -->
+    <section id="tab-plots" class="panel" role="tabpanel">
+      <div class="controls">
+        <div class="filter-group" role="group" aria-label="Plot Type Filter">
+          <button type="button" class="plot-type-btn filter-btn active" data-type="ALL">All (65)</button>
+          <button type="button" class="plot-type-btn filter-btn" data-type="Hardware">Hardware (24)</button>
+          <button type="button" class="plot-type-btn filter-btn" data-type="Software">Software (41)</button>
+        </div>
+        <select id="plotCatFilter" class="select-input">
+          <option value="ALL">All Categories</option>
+        </select>
+        <label style="font-size:0.84rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="plotShowLabels" checked> Show Top / Highlighted Labels
+        </label>
+        <span style="font-size:0.8rem;color:var(--text-muted);">Hover dots for details · Click any dot to open its Radar Plot</span>
+      </div>
+
+      <div class="plots-grid">
+        <div class="card">
+          <h3>Quadrant 1: Security Assurance vs. Usability</h3>
+          <p class="subtitle" style="margin-bottom:8px;">Y: Trust Minimization (0.59·A + 0.41·B) · X: Privacy, Ops &amp; Usability (Pillar C)</p>
+          <svg id="quad1Svg" class="plot-svg" viewBox="0 0 540 400"></svg>
+        </div>
+
+        <div class="card">
+          <h3>Quadrant 2: Vault Fitness vs. Burner Fitness</h3>
+          <p class="subtitle" style="margin-bottom:8px;">Y: Vault Weighted Score · X: Burner Weighted Score (Dynamic Weights)</p>
+          <svg id="quad2Svg" class="plot-svg" viewBox="0 0 540 400"></svg>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">Custom Scatter Plot Explorer (Any Metric vs. Any Metric)</h3>
+            <p class="subtitle">Compare how all wallets perform against each other across any two pillars or individual criteria.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <label style="font-size:0.8rem;color:var(--text-muted)">X-Axis:</label>
+            <select id="scatterX" class="select-input" style="min-width:165px"></select>
+            <label style="font-size:0.8rem;color:var(--text-muted)">Y-Axis:</label>
+            <select id="scatterY" class="select-input" style="min-width:165px"></select>
+          </div>
+        </div>
+        <svg id="customScatterSvg" class="plot-svg" viewBox="0 0 960 430"></svg>
+      </div>
+    </section>
+
+    <!-- TAB 3: CATEGORY BENCHMARKS & RISK HEATMAP -->
+    <section id="tab-extra" class="panel" role="tabpanel">
+      <div class="card" style="margin-bottom:18px;">
+        <h3>Category Benchmark: Min–Max Spread &amp; Average Vault Score (H1–S7)</h3>
+        <p class="subtitle" style="margin-bottom:10px;">Shows the range (lowest to highest wallet) and category mean for every architectural class—revealing structural security tiers at a glance.</p>
+        <svg id="catRangeSvg" class="plot-svg" viewBox="0 0 960 390"></svg>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;">12-Criterion Risk &amp; Strength Heatmap</h3>
+            <p class="subtitle">Spot red flags (1–2) and strong controls (4–5) across all criteria immediately. Click any wallet name to edit its Radar.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="hmFilter" class="select-input" style="min-width:170px;">
+              <option value="ALL">All Wallets (65)</option>
+              <option value="Hardware">Hardware Only (24)</option>
+              <option value="Software">Software Only (41)</option>
+            </select>
+            <select id="hmSort" class="select-input" style="min-width:170px;">
+              <option value="vault_desc">Sort: Vault Score ↓</option>
+              <option value="burner_desc">Sort: Burner Score ↓</option>
+              <option value="cat_asc">Sort: Category</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Wallet</th>
+                <th>Cat</th>
+                <th>A1</th><th>A2</th><th>A3</th><th>A4</th><th>A5</th>
+                <th>B1</th><th>B2</th><th>B3</th>
+                <th>C1</th><th>C2</th><th>C3</th><th>C4</th>
+                <th>Vault</th><th>Burner</th>
+              </tr>
+            </thead>
+            <tbody id="heatmapBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FULL SCORED TABLE -->
+    <section id="tab-matrix" class="panel" role="tabpanel">
+      <div class="controls">
+        <input id="searchInput" class="search-input" type="search" placeholder="Search wallet, vendor, scope, or evidence notes...">
+        <div class="filter-group" role="group">
+          <button type="button" class="tbl-type-btn filter-btn active" data-type="ALL">All</button>
+          <button type="button" class="tbl-type-btn filter-btn" data-type="Hardware">Hardware</button>
+          <button type="button" class="tbl-type-btn filter-btn" data-type="Software">Software</button>
+        </div>
+        <select id="categoryFilter" class="select-input"><option value="ALL">All Categories</option></select>
+        <select id="sortSelect" class="select-input">
+          <option value="vault_desc">Sort: Vault Score ↓</option>
+          <option value="burner_desc">Sort: Burner Score ↓</option>
+          <option value="pA_desc">Sort: Pillar A ↓</option>
+          <option value="pB_desc">Sort: Pillar B ↓</option>
+          <option value="pC_desc">Sort: Pillar C ↓</option>
+          <option value="name_asc">Sort: Name A → Z</option>
+        </select>
+      </div>
+      <div id="resultCount" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:8px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Wallet</th><th>Type</th><th>Cat</th><th>Scope</th>
+              <th>Pillar A</th><th>Pillar B</th><th>Pillar C</th>
+              <th>Vault</th><th>Burner</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="catalogBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: DYNAMIC WEIGHTS & RUBRIC -->
+    <section id="tab-weights" class="panel" role="tabpanel">
+      <h2>Dynamic Role Weight Sliders (Auto-Normalized to 100%)</h2>
+      <p class="subtitle" style="margin-bottom:14px;">Adjust how much each pillar matters for your personal Vault and Burner profiles—all tables, quadrants, and scatter plots recalculate immediately.</p>
+
+      <div class="weights-panel">
+        <div class="card">
+          <h3>Vault Profile Weights (Cold Storage)</h3>
+          <div class="slider-card" style="margin-top:10px;">
+            <div class="slider-head"><span>Pillar A: Security Architecture</span><strong id="wVaultALabel">50%</strong></div>
+            <input type="range" id="wVaultA" min="0" max="100" value="50">
+          </div>
+          <div class="slider-card" style="margin-top:8px;">
+            <div class="slider-head"><span>Pillar B: Trust &amp; Track Record</span><strong id="wVaultBLabel">35%</strong></div>
+            <input type="range" id="wVaultB" min="0" max="100" value="35">
+          </div>
+          <div class="slider-card" style="margin-top:8px;">
+            <div class="slider-head"><span>Pillar C: Privacy, Ops &amp; UX</span><strong id="wVaultCLabel">15%</strong></div>
+            <input type="range" id="wVaultC" min="0" max="100" value="15">
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Burner Profile Weights (Active Daily)</h3>
+          <div class="slider-card" style="margin-top:10px;">
+            <div class="slider-head"><span>Pillar A: Security Architecture</span><strong id="wBurnerALabel">30%</strong></div>
+            <input type="range" id="wBurnerA" min="0" max="100" value="30">
+          </div>
+          <div class="slider-card" style="margin-top:8px;">
+            <div class="slider-head"><span>Pillar B: Trust &amp; Track Record</span><strong id="wBurnerBLabel">20%</strong></div>
+            <input type="range" id="wBurnerB" min="0" max="100" value="20">
+          </div>
+          <div class="slider-card" style="margin-top:8px;">
+            <div class="slider-head"><span>Pillar C: Privacy, Ops &amp; UX</span><strong id="wBurnerCLabel">50%</strong></div>
+            <input type="range" id="wBurnerC" min="0" max="100" value="50">
+          </div>
+        </div>
+      </div>
+
+      <h2>Evaluation Rubric (12 Criteria)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Pillar</th><th>Criterion</th><th>Factual Evidence Measured</th><th>Scoring Scale (1–5)</th></tr>
+          </thead>
+          <tbody id="rubricBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>Crypto Wallet Security Analysis — Interactive Vanilla JS Visual Lab (100% Offline, Zero Dependencies)</span>
+      <span>Changes auto-save to browser localStorage</span>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "crypto_wallet_analysis_v2";
+
+    const CATEGORIES = [
+      { id: "H1", type: "Hardware", name: "H1: Air-Gapped Signers" },
+      { id: "H2", type: "Hardware", name: "H2: USB / BLE Hardware" },
+      { id: "H3", type: "Hardware", name: "H3: NFC Smart Cards" },
+      { id: "H4", type: "Hardware", name: "H4: Distributed / Split-Key HW" },
+      { id: "S1", type: "Software", name: "S1: Browser & Multi-Chain Web3" },
+      { id: "S2", type: "Software", name: "S2: Ecosystem-Specific SW" },
+      { id: "S3", type: "Software", name: "S3: Bitcoin-Focused SW" },
+      { id: "S4", type: "Software", name: "S4: Multi-Asset & Privacy SW" },
+      { id: "S5", type: "Software", name: "S5: Smart Contract & Multisig" },
+      { id: "S6", type: "Software", name: "S6: MPC / Seedless SW" },
+      { id: "S7", type: "Software", name: "S7: Institutional Custody / MPC" }
+    ];
+
+    const CRITERIA = [
+      { id: "A1", short: "OpenSrc", pillar: "A", pillarName: "A. Security Architecture", name: "Source Code Transparency", evidence: "Open-source firmware, software, schematics, reproducible builds.", scale: "1: Closed → 3: Partial → 5: Fully Open + Reproducible" },
+      { id: "A2", short: "Isolation", pillar: "A", pillarName: "A. Security Architecture", name: "Key Isolation & Hardware Security", evidence: "Secure Element (EAL5+/6+), dual-chip, tamper resistance, PIN protection.", scale: "1: OS Memory → 3: Enclave/Vault → 5: Audited SE / Stateless" },
+      { id: "A3", short: "AirGap", pillar: "A", pillarName: "A. Security Architecture", name: "Communication Attack Surface", evidence: "Signing transport vectors (always online vs USB/BLE vs QR/MicroSD).", scale: "1: Always Online → 3: USB/BLE → 5: Strictly Air-Gapped" },
+      { id: "A4", short: "ClearSign", pillar: "A", pillarName: "A. Security Architecture", name: "Signing Transparency (Clear Signing)", evidence: "Human-readable decoding on trusted screen; ABI decoding / tx simulation.", scale: "1: Blind Only → 3: Basic Clear → 5: Full Clear / Simulation" },
+      { id: "A5", short: "Recovery", pillar: "A", pillarName: "A. Security Architecture", name: "Key Management & Recovery", evidence: "BIP-39 compliance, Passphrase (25th word), SLIP-39, PSBT/Multisig.", scale: "1: Proprietary → 3: BIP-39 → 5: BIP-39 + Passphrase + Multisig" },
+      { id: "B1", short: "Incidents", pillar: "B", pillarName: "B. Trust & Track Record", name: "Historical Security Incidents", evidence: "Documented key leaks, supply-chain hacks, SDK/PII incidents & remediation.", scale: "1: Unmitigated Loss → 3: Adjacent/Patched → 5: Clean Record" },
+      { id: "B2", short: "Audits", pillar: "B", pillarName: "B. Trust & Track Record", name: "Independent Audits & Bounties", evidence: "Public third-party audit coverage and active bug bounty programs.", scale: "1: None → 3: Periodic Audits → 5: Continuous + Active Bounty" },
+      { id: "B3", short: "Indep.", pillar: "B", pillarName: "B. Trust & Track Record", name: "Vendor Independence (Exit Risk)", evidence: "Survivability if vendor shuts down; 3rd-party open-source client support.", scale: "1: Hard Lock-in → 3: Seed Export → 5: Full 3rd-Party Interop" },
+      { id: "C1", short: "Privacy", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Privacy Posture", evidence: "Telemetry, default vendor RPC reliance, custom node / Tor / coin control.", scale: "1: Heavy Telemetry → 3: Opt-Out/RPC → 5: Zero Telemetry + Tor" },
+      { id: "C2", short: "Scope", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Ecosystem & Asset Coverage", evidence: "Supported chains and dApp standards (BTC-only vs EVM vs Multi-chain).", scale: "1: Single Chain → 3: Few Chains → 5: Broad Multi-Chain" },
+      { id: "C3", short: "UX", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Operational Friction & UX", evidence: "Setup clarity, firmware updates, backup checks, daily signing ergonomics.", scale: "1: High Friction → 3: Moderate → 5: Smooth Low-Error UX" },
+      { id: "C4", short: "Cost/Att.", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Cost & Supply Chain Verification", evidence: "Retail/DIY cost, tamper-evident packaging, genuine-device attestation.", scale: "1: Enterprise/Weak → 3: Mid → 5: Free/Low-Cost + Strong Attest." }
+    ];
+
+    const BASELINE_WALLETS = [
+      { name: "Coldcard Mk4 / Q", type: "Hardware", cat: "H1", vendor: "Coinkite", scope: "Bitcoin-only", s: [4,5,5,4,5, 5,4,5, 5,1,3,4], note: "Source-available firmware, dual SE, MicroSD/QR/NFC air-gap, Bitcoin-only, strong PSBT/multisig & Sparrow/Electrum interop, clean fund-loss record." },
+      { name: "Foundation Passport", type: "Hardware", cat: "H1", vendor: "Foundation Devices", scope: "Bitcoin-only", s: [5,5,5,4,5, 5,4,5, 5,1,4,3], note: "Open-source firmware & hardware schematics, SE chip, QR/MicroSD air-gap, Bitcoin-only, polished keypad UX, ~$199-299." },
+      { name: "SeedSigner", type: "Hardware", cat: "H1", vendor: "Open-Source DIY", scope: "Bitcoin-only (Stateless)", s: [5,4,5,4,5, 5,3,5, 5,1,2,5], note: "100% open-source DIY stateless RPi Zero signer (zero persistent key storage), QR air-gap, Bitcoin-only, high setup friction, ~$50 DIY BOM." },
+      { name: "Krux", type: "Hardware", cat: "H1", vendor: "Open-Source DIY", scope: "Bitcoin-only", s: [5,4,5,4,5, 5,3,5, 5,1,2,5], note: "100% open-source DIY stateless signer on K210 hardware, QR air-gap, Bitcoin-only, zero vendor lock-in, technical DIY setup, ~$30-50 BOM." },
+      { name: "Blockstream Jade / Plus", type: "Hardware", cat: "H1", vendor: "Blockstream", scope: "Bitcoin & Liquid", s: [5,4,5,4,5, 5,4,5, 5,2,4,5], note: "Fully open-source firmware/hardware, virtual SE (blind oracle) on Jade + genuine SE option on Plus, QR/USB/BLE, Bitcoin & Liquid, ~$65-149." },
+      { name: "Keystone 3 Pro", type: "Hardware", cat: "H1", vendor: "Keystone", scope: "Multi-chain", s: [4,5,5,4,5, 4,4,5, 4,4,4,4], note: "Open-source firmware (3 PCI SE chips), strictly QR/MicroSD air-gap, large screen with EVM/Solana/BTC clear signing, pairs with MetaMask/Rabby/Sparrow, ~$149." },
+      { name: "AirGap Vault", type: "Hardware", cat: "H1", vendor: "Papers", scope: "Multi-chain", s: [5,3,5,4,4, 5,4,4, 4,4,3,5], note: "Open-source app turning an old offline smartphone into a QR air-gapped signer; relies on phone OS enclave rather than dedicated HW SE; free." },
+      { name: "Ellipal Titan 2.0 / Mini", type: "Hardware", cat: "H1", vendor: "Ellipal", scope: "Multi-chain", s: [1,4,5,3,3, 4,2,2, 2,4,4,3], note: "Closed-source firmware, CC EAL5+ sealed metal body, QR-only air-gap, tied primarily to Ellipal companion app (high vendor dependency), limited public audits." },
+      { name: "Trezor (Safe 3 / Safe 5)", type: "Hardware", cat: "H2", vendor: "SatoshiLabs", scope: "Multi-chain (BTC-only opt.)", s: [5,5,3,4,5, 4,5,5, 4,4,4,4], note: "Fully open-source firmware & NDA-free Optiga SE (fixes older Model One/T voltage-glitching risk), USB-C, SLIP-39 + BIP-39, broad 3rd-party support, ~$79-169." },
+      { name: "BitBox02 (Multi / BTC-only)", type: "Hardware", cat: "H2", vendor: "Shift Crypto", scope: "Multi-chain / BTC-only", s: [5,5,3,4,5, 5,5,5, 5,3,4,4], note: "Open-source firmware, dual-chip (MCU + SE), USB-C + instant MicroSD backup, clean track record, strong audits, Swiss-made, ~$149." },
+      { name: "Ledger (Nano S+/X/Flex/Stax)", type: "Hardware", cat: "H2", vendor: "Ledger", scope: "Multi-chain", s: [2,5,3,4,4, 2,4,4, 2,5,4,4], note: "Closed-source BOLOS/SE firmware, strong EAL5+/6+ SE, broad clear signing & ecosystem; docked on B1/C1 for 2020 PII breach, 2023 Connect Kit hack, and Recover controversy." },
+      { name: "OneKey (Classic 1S / Pro)", type: "Hardware", cat: "H2", vendor: "OneKey", scope: "Multi-chain", s: [4,5,4,4,4, 4,4,4, 3,5,4,4], note: "Open-source firmware/app (EAL6+ SE), USB/BLE + QR air-gap on Pro, broad multi-chain support, pairs with MetaMask/Rabby/Sparrow, ~$99-278." },
+      { name: "GridPlus Lattice1", type: "Hardware", cat: "H2", vendor: "GridPlus", scope: "Multi-chain (EVM focus)", s: [3,5,3,5,4, 5,4,3, 3,4,4,2], note: "Strongest EVM clear-signing ABI display & physical tamper mesh + SafeCards; partially closed firmware, desktop-tethered Wi-Fi/Eth, high cost (~$397)." },
+      { name: "SafePal (S1 / S1 Pro / X1)", type: "Hardware", cat: "H2", vendor: "SafePal", scope: "Multi-chain", s: [2,4,4,3,3, 4,3,2, 2,5,4,4], note: "S1 is QR air-gapped (EAL5+ SE) & affordable (~$50-90), X1 is open-source BLE; S1 firmware closed-source and heavily tied to SafePal mobile app." },
+      { name: "KeepKey", type: "Hardware", cat: "H2", vendor: "KeepKey / ShapeShift", scope: "Multi-chain", s: [4,2,3,3,4, 3,3,4, 3,3,3,4], note: "Open-source Trezor-fork lineage, lacks Secure Element (vulnerable to physical chip extraction if stolen without passphrase), slower maintenance cadence, ~$78." },
+      { name: "D'CENT Biometric", type: "Hardware", cat: "H2", vendor: "IoTrust", scope: "Multi-chain", s: [1,4,3,3,3, 4,2,2, 2,4,4,3], note: "Closed-source firmware, EAL5+ SE with fingerprint reader, USB/BLE, reliant on D'CENT app, limited public audit transparency, ~$139." },
+      { name: "SecuX (V20 / W20 / Shield Bio)", type: "Hardware", cat: "H2", vendor: "SecuX", scope: "Multi-chain", s: [1,4,3,3,3, 4,2,2, 2,4,3,3], note: "Closed-source firmware, EAL5+ SE, USB/BLE, relies primarily on vendor app, limited independent open-source verifiability, ~$119-149." },
+      { name: "Tangem (2.0 / Ring)", type: "Hardware", cat: "H3", vendor: "Tangem", scope: "Multi-chain", s: [2,5,4,1,2, 3,4,2, 3,5,5,4], note: "EAL6+ Samsung SE (audited), ultra-easy NFC tap UX, no screen (blind signing on phone), seedless default limits 3rd-party exit; Dec 2024 app seed-logging bug patched." },
+      { name: "Satochip", type: "Hardware", cat: "H3", vendor: "Satochip", scope: "Multi-chain", s: [5,5,4,1,4, 5,3,4, 4,3,3,5], note: "Fully open-source JavaCard NFC smartcard (EAL6+), works with Sparrow/Electrum/Seedkeeper, no on-card screen, very low cost (~$25)." },
+      { name: "Keycard", type: "Hardware", cat: "H3", vendor: "Status", scope: "Ethereum / EVM", s: [5,5,4,1,4, 5,4,4, 4,3,3,5], note: "Fully open-source NFC JavaCard (Status), EAL6+ SE, BIP-39 compatible, no screen (blind to card), ~$29." },
+      { name: "TapSigner", type: "Hardware", cat: "H3", vendor: "Coinkite", scope: "Bitcoin", s: [4,5,4,1,3, 5,3,4, 5,1,4,5], note: "Coinkite Bitcoin NFC card, works with Nunchuk/Sparrow, no screen, designed for quick tap signing & backup, ~$29." },
+      { name: "Arculus Key Card", type: "Hardware", cat: "H3", vendor: "CompoSecure", scope: "Multi-chain", s: [1,5,4,1,3, 4,3,2, 2,4,4,4], note: "Closed-source CompoSecure EAL6+ metal NFC card, 3FA mobile UX, no screen (blind signing), tied to Arculus app, ~$99." },
+      { name: "Bitkey", type: "Hardware", cat: "H4", vendor: "Block", scope: "Bitcoin", s: [4,4,3,1,4, 5,4,3, 3,1,5,3], note: "Block's 2-of-3 Bitcoin multisig (biometric pebble + mobile + cloud server); open-source app/FW, no screen on device, emergency recovery kit mitigates vendor exit, ~$150." },
+      { name: "Cypherock X1", type: "Hardware", cat: "H4", vendor: "Cypherock", scope: "Multi-chain", s: [4,5,3,4,4, 5,4,3, 4,4,3,3], note: "Splits keys via Shamir across 1 vault + 4 EAL6+ NFC cards (no seed paper needed), audited by Keylabs, OLED screen, ~$159." },
+      { name: "Rabby Wallet", type: "Software", cat: "S1", vendor: "DeBank", scope: "Ethereum / EVM", s: [5,2,1,5,4, 5,4,5, 3,4,5,5], note: "Open-source (DeBank), industry-leading pre-sign transaction simulation & scam risk alerts, seamless hardware wallet pairing, EVM-focused, free." },
+      { name: "Frame", type: "Software", cat: "S1", vendor: "Frame", scope: "Ethereum / EVM", s: [5,2,1,4,4, 5,4,5, 5,3,4,5], note: "Open-source OS-native desktop EVM signer; isolates signing from browser extension attack surface, custom RPC/node support, strong HW pairing, free." },
+      { name: "MetaMask", type: "Software", cat: "S1", vendor: "Consensys", scope: "EVM (+ Snaps)", s: [4,2,1,3,4, 4,5,5, 2,5,4,5], note: "Source-available (Consensys), widest dApp & Snaps compatibility, strong audits/bounties; default Infura RPC IP/metadata collection lowers privacy score." },
+      { name: "Brave Wallet", type: "Software", cat: "S1", vendor: "Brave", scope: "Multi-chain", s: [5,2,1,3,4, 5,4,5, 4,4,4,5], note: "Open-source, built natively into Brave browser (reduces extension spoofing/phishing risk), EVM/Solana/BTC support, HW wallet pairing, free." },
+      { name: "Taho", type: "Software", cat: "S1", vendor: "Community DAO", scope: "Ethereum / EVM", s: [5,2,1,3,4, 5,4,5, 4,3,3,5], note: "Fully open-source, community-owned EVM extension with privacy focus; smaller dev velocity and ecosystem reach than MetaMask/Rabby." },
+      { name: "Rainbow", type: "Software", cat: "S1", vendor: "Rainbow", scope: "Ethereum / EVM", s: [5,2,1,4,3, 5,4,5, 3,4,5,5], note: "Open-source EVM wallet with polished mobile/extension UX, tx previews, and hardware wallet support, free." },
+      { name: "Enkrypt", type: "Software", cat: "S1", vendor: "MyEtherWallet", scope: "Multi-chain", s: [5,2,1,3,3, 5,3,5, 3,5,4,5], note: "Open-source multi-chain extension by MyEtherWallet (EVM, Polkadot, BTC, etc.), standard BIP-39 export, free." },
+      { name: "Coinbase Wallet", type: "Software", cat: "S1", vendor: "Coinbase", scope: "Multi-chain", s: [2,2,1,4,3, 4,4,4, 2,5,5,5], note: "Closed-source self-custody wallet, strong tx previews & passkey/smart-wallet UX, telemetry/centralized API reliance, free." },
+      { name: "OKX Wallet", type: "Software", cat: "S1", vendor: "OKX", scope: "Multi-chain", s: [2,2,1,4,3, 4,4,4, 2,5,5,5], note: "Closed-source (partial open components), massive chain & DEX coverage, built-in risk scanning, high backend telemetry, free." },
+      { name: "Trust Wallet", type: "Software", cat: "S1", vendor: "Trust Wallet", scope: "Multi-chain", s: [2,2,1,3,3, 2,3,4, 2,5,4,5], note: "Core library open-source but mobile/extension largely closed; docked on B1 for 2023 WASM weak-entropy browser extension vulnerability (~$170K drained, reimbursed)." },
+      { name: "Phantom", type: "Software", cat: "S2", vendor: "Phantom", scope: "Solana (+ EVM, BTC, Sui)", s: [2,2,1,4,3, 5,4,4, 2,4,5,5], note: "Closed-source, top Solana (+ EVM/BTC/Sui) UX, strong tx simulation & scam-domain blocking, HW wallet support, free." },
+      { name: "Solflare", type: "Software", cat: "S2", vendor: "Solflare", scope: "Solana", s: [2,2,1,4,3, 5,4,4, 3,2,5,5], note: "Closed-source Solana specialist with tx simulation, burner-wallet features, and Ledger/Keystone pairing, free." },
+      { name: "Backpack", type: "Software", cat: "S2", vendor: "Coral / Backpack", scope: "Solana & EVM", s: [4,2,1,4,3, 5,4,4, 3,3,4,5], note: "Open-source app code (Coral), Solana & EVM, NFT locking security feature, HW pairing, free." },
+      { name: "Keplr", type: "Software", cat: "S2", vendor: "Chainapsis", scope: "Cosmos / IBC", s: [5,2,1,3,4, 5,4,5, 3,3,4,5], note: "Open-source flagship Cosmos/IBC wallet, strong Ledger/Keystone integration, standard BIP-39, free." },
+      { name: "Leap", type: "Software", cat: "S2", vendor: "Leap", scope: "Cosmos / IBC", s: [2,2,1,3,3, 5,3,4, 3,3,5,5], note: "Closed-source Cosmos/IBC wallet with slick UX and in-wallet IBC routing, free." },
+      { name: "Sui Wallet / Slush", type: "Software", cat: "S2", vendor: "Mysten Labs", scope: "Sui", s: [5,2,1,3,3, 5,4,4, 3,1,4,5], note: "Open-source reference Sui wallet (Mysten Labs), zkLogin & standard seed support, single-ecosystem, free." },
+      { name: "Petra", type: "Software", cat: "S2", vendor: "Aptos Labs", scope: "Aptos", s: [5,2,1,3,3, 5,4,4, 3,1,4,5], note: "Open-source reference Aptos wallet (Aptos Labs), tx simulation, single-ecosystem, free." },
+      { name: "Tonkeeper", type: "Software", cat: "S2", vendor: "Ton Apps", scope: "TON", s: [5,2,1,3,3, 5,4,4, 3,1,5,5], note: "Open-source flagship TON wallet, supports Tonkeeper Signer (offline phone air-gap option), single-ecosystem, free." },
+      { name: "Eternl / Lace / Yoroi", type: "Software", cat: "S2", vendor: "Various", scope: "Cardano", s: [4,2,1,3,4, 5,4,5, 3,1,4,5], note: "Cardano ecosystem wallets (Lace/Yoroi open-source, Eternl closed); strong HW wallet pairing & staking support, free." },
+      { name: "Leather / Xverse / UniSat", type: "Software", cat: "S2", vendor: "Various", scope: "Bitcoin Ordinals / Stacks", s: [4,2,1,3,3, 4,3,4, 3,2,4,5], note: "Bitcoin Ordinals/Runes/Stacks wallets (Leather open-source, Xverse/UniSat partial/closed); UTXO-protection against spending inscriptions, free." },
+      { name: "Sparrow Wallet", type: "Software", cat: "S3", vendor: "Craig Raw", scope: "Bitcoin (PSBT / HW Coord)", s: [5,2,2,5,5, 5,4,5, 5,1,4,5], note: "Gold-standard open-source Bitcoin desktop coordinator; reproducible builds, full PSBT/multisig/UTXO control, custom node + Tor, pairs with virtually every HW wallet." },
+      { name: "Bitcoin Core", type: "Software", cat: "S3", vendor: "Bitcoin Core", scope: "Bitcoin (Full Node)", s: [5,2,1,4,4, 5,5,5, 5,1,2,5], note: "Reference full validating node & wallet; highest verification/privacy assurance, high disk/UX overhead, free." },
+      { name: "Electrum", type: "Software", cat: "S3", vendor: "Electrum Tech", scope: "Bitcoin (SPV / HW)", s: [5,2,2,4,5, 4,4,5, 5,1,3,5], note: "Open-source veteran Bitcoin SPV wallet, PSBT/multisig/HW support, Tor/custom server; past phishing-update UX issue (fixed years ago), free." },
+      { name: "Specter Desktop", type: "Software", cat: "S3", vendor: "Specter Solutions", scope: "Bitcoin Multisig / Node", s: [5,2,2,4,5, 5,3,5, 5,1,3,5], note: "Open-source Bitcoin Core multisig coordinator for hardware wallets, privacy-first, free." },
+      { name: "Nunchuk", type: "Software", cat: "S3", vendor: "Nunchuk", scope: "Bitcoin Multisig", s: [5,2,2,4,5, 5,4,5, 4,1,4,5], note: "Open-source Bitcoin multisig & inheritance coordinator, strong TapSigner/Coldcard/air-gap support, free base tier." },
+      { name: "BlueWallet", type: "Software", cat: "S3", vendor: "BlueWallet", scope: "Bitcoin & Lightning", s: [5,2,2,4,5, 5,4,5, 4,1,5,5], note: "Open-source mobile Bitcoin wallet with watch-only vaults, PSBT/QR HW pairing, and Lightning support, free." },
+      { name: "Wasabi Wallet", type: "Software", cat: "S3", vendor: "Open-Source / zkSNACKs", scope: "Bitcoin Privacy / CoinJoin", s: [5,2,1,4,4, 4,4,5, 5,1,3,5], note: "Open-source Bitcoin privacy wallet (Tor by default, coin control, CoinJoin architecture), free." },
+      { name: "Phoenix / Breez / Zeus", type: "Software", cat: "S3", vendor: "ACINQ / Breez / Zeus", scope: "Bitcoin Lightning", s: [5,2,1,3,4, 5,4,4, 4,1,5,5], note: "Open-source self-custodial Bitcoin Lightning mobile wallets; instant low-fee daily spending, hot key required for Lightning channels, free." },
+      { name: "Cake Wallet", type: "Software", cat: "S4", vendor: "Cake Labs", scope: "Monero, BTC, LTC, EVM", s: [5,2,1,3,4, 5,4,5, 5,3,4,5], note: "Fully open-source privacy-focused mobile/desktop wallet (Monero, BTC, LTC, EVM), Tor/custom node support, HW pairing, free." },
+      { name: "Feather Wallet", type: "Software", cat: "S4", vendor: "Feather", scope: "Monero", s: [5,2,1,4,4, 5,4,5, 5,1,4,5], note: "Fully open-source Monero desktop wallet (Electrum-style), reproducible builds, Tor routing, Ledger/Trezor pairing, free." },
+      { name: "Exodus", type: "Software", cat: "S4", vendor: "Exodus Movement", scope: "Multi-chain", s: [1,2,1,3,3, 4,2,4, 2,5,5,5], note: "Closed-source multi-asset wallet with slick beginner UX and Trezor integration; no full public audits, closed code prevents verification, free." },
+      { name: "Atomic Wallet", type: "Software", cat: "S4", vendor: "Atomic", scope: "Multi-chain", s: [1,2,1,2,3, 1,1,4, 2,5,4,5], note: "Closed-source multi-asset wallet; docked heavily on B1/B2 for June 2023 catastrophic exploit (>$100M stolen from users with opaque root-cause disclosure), free." },
+      { name: "Safe (Gnosis Safe)", type: "Software", cat: "S5", vendor: "Safe", scope: "EVM (M-of-N Multisig)", s: [5,4,2,4,5, 4,5,5, 3,4,3,5], note: "Open-source, formally verified EVM M-of-N multisig standard; A2=4 with HW signers; B1=4 noting UI-targeted supply-chain risk (e.g., 2025 Bybit UI exploit; contracts intact)." },
+      { name: "Squads", type: "Software", cat: "S5", vendor: "Squads", scope: "Solana (M-of-N Multisig)", s: [5,4,2,4,5, 5,5,4, 3,2,4,5], note: "Open-source, formally audited Solana M-of-N multisig standard (v4), strong treasury & spending-limit controls, free (gas only)." },
+      { name: "Argent", type: "Software", cat: "S5", vendor: "Argent", scope: "Starknet / EVM", s: [5,3,1,4,4, 5,5,4, 3,2,5,5], note: "Open-source smart contract wallet (Starknet / EVM) with guardian social recovery, daily limits, and strong audits, free." },
+      { name: "Ambire Wallet", type: "Software", cat: "S5", vendor: "Ambire", scope: "EVM (Smart Account)", s: [5,3,1,4,4, 5,4,4, 3,4,4,5], note: "Open-source EVM smart contract account + EOA hybrid with tx simulation, gas abstraction, and HW signer pairing, free." },
+      { name: "Zengo", type: "Software", cat: "S6", vendor: "Zengo", scope: "Multi-chain (2-party MPC)", s: [3,3,1,4,3, 5,5,3, 2,4,5,4], note: "Open-source MPC crypto library (app closed), 2-party threshold signatures eliminate seed-phrase phishing; strong audit/clean hack record; server co-signing mitigated by Chill Storage." },
+      { name: "Fireblocks", type: "Software", cat: "S7", vendor: "Fireblocks", scope: "Institutional MPC-CMP", s: [1,5,2,4,4, 4,5,2, 2,5,4,1], note: "Closed-source MPC-CMP + SGX enclaves, enterprise policy engine, SOC2/ISO audited; high vendor lock-in & enterprise pricing." },
+      { name: "Fordefi", type: "Software", cat: "S7", vendor: "Fordefi", scope: "Institutional DeFi MPC", s: [1,5,2,5,4, 5,5,2, 2,5,4,1], note: "Closed-source institutional MPC with strong DeFi tx simulation & policy engine; enterprise pricing/lock-in." },
+      { name: "Copper (ClearLoop)", type: "Software", cat: "S7", vendor: "Copper", scope: "Institutional MPC", s: [1,5,2,3,4, 5,5,2, 2,4,3,1], note: "Institutional MPC & off-exchange settlement network; closed-source, regulated enterprise model." },
+      { name: "Anchorage Digital", type: "Software", cat: "S7", vendor: "Anchorage", scope: "Institutional Custody", s: [1,5,3,3,4, 5,5,1, 1,4,3,1], note: "Federally chartered US crypto bank (qualified custodian), HSM + biometric quorum; full custodial model (not self-custody)." }
+    ];
+
+    const DEFAULT_WEIGHTS = { vault: [50, 35, 15], burner: [30, 20, 50] };
+
+    // State
+    let state = loadState();
+    let plotTypeFilter = "ALL";
+    let tableTypeFilter = "ALL";
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.scores) && saved.scores.length === BASELINE_WALLETS.length) {
+          return saved;
+        }
+      } catch (e) {}
+      return {
+        scores: BASELINE_WALLETS.map(w => [...w.s]),
+        weights: { vault: [...DEFAULT_WEIGHTS.vault], burner: [...DEFAULT_WEIGHTS.burner] }
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function normWeights(arr) {
+      const sum = arr[0] + arr[1] + arr[2];
+      if (sum <= 0) return [1/3, 1/3, 1/3];
+      return [arr[0]/sum, arr[1]/sum, arr[2]/sum];
+    }
+
+    function getComputedWallets() {
+      const wV = normWeights(state.weights.vault);
+      const wB = normWeights(state.weights.burner);
+      return BASELINE_WALLETS.map((w, idx) => {
+        const s = state.scores[idx];
+        const pA = (s[0] + s[1] + s[2] + s[3] + s[4]) / 5;
+        const pB = (s[5] + s[6] + s[7]) / 3;
+        const pC = (s[8] + s[9] + s[10] + s[11]) / 4;
+        const secAB = (0.50 * pA + 0.35 * pB) / 0.85;
+        const vault = wV[0] * pA + wV[1] * pB + wV[2] * pC;
+        const burner = wB[0] * pA + wB[1] * pB + wB[2] * pC;
+        const modified = s.some((v, i) => v !== w.s[i]);
+        return { ...w, id: idx, s, pA, pB, pC, secAB, vault, burner, modified };
+      });
+    }
+
+    function scoreClass(val) {
+      if (val >= 4.20) return "score-high";
+      if (val >= 3.60) return "score-mid";
+      if (val >= 3.00) return "score-warn";
+      return "score-low";
+    }
+
+    // Tooltip helper
+    const tooltip = document.getElementById("tooltip");
+    function showTooltip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.display = "block";
+      const pad = 14;
+      let x = evt.clientX + pad;
+      let y = evt.clientY + pad;
+      if (x + 280 > window.innerWidth) x = evt.clientX - 285;
+      if (y + 140 > window.innerHeight) y = evt.clientY - 145;
+      tooltip.style.left = x + "px";
+      tooltip.style.top = y + "px";
+    }
+    function hideTooltip() { tooltip.style.display = "none"; }
+
+    // Jump to wallet in Radar tab
+    function openWalletInRadar(id) {
+      document.getElementById("radarPrimary").value = String(id);
+      switchTab("radar");
+      renderRadar();
+    }
+
+    // ========================
+    // 1. STATS HEADER
+    // ========================
+    function renderStats(wallets) {
+      const modCount = wallets.filter(w => w.modified).length;
+      const badge = document.getElementById("modBadge");
+      badge.textContent = modCount > 0 ? `Modified (${modCount} wallets)` : "Live Dynamic Engine";
+      badge.className = modCount > 0 ? "badge badge-mod" : "badge badge-live";
+
+      const topVault = [...wallets].sort((a,b) => b.vault - a.vault)[0];
+      const topBurnerSw = [...wallets].filter(w => w.type === "Software").sort((a,b) => b.burner - a.burner)[0];
+      const hwAvg = (wallets.filter(w => w.type === "Hardware").reduce((a,x)=>a+x.vault,0) / 24).toFixed(2);
+      const swAvg = (wallets.filter(w => w.type === "Software").reduce((a,x)=>a+x.burner,0) / 41).toFixed(2);
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Top Vault Leader</div><div class="stat-value" style="color:var(--hw-color)">${topVault.vault.toFixed(2)}</div><div class="stat-sub">${topVault.name}</div></div>
+        <div class="stat-card"><div class="stat-label">Top Software Burner</div><div class="stat-value" style="color:var(--sw-color)">${topBurnerSw.burner.toFixed(2)}</div><div class="stat-sub">${topBurnerSw.name}</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Hardware Vault</div><div class="stat-value">${hwAvg}</div><div class="stat-sub">Across 24 devices (H1–H4)</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Software Burner</div><div class="stat-value">${swAvg}</div><div class="stat-sub">Across 41 apps (S1–S7)</div></div>
+      `;
+    }
+
+    // ========================
+    // 2. INDIVIDUAL RADAR PLOT
+    // ========================
+    function renderRadar() {
+      const wallets = getComputedWallets();
+      const id1 = Number(document.getElementById("radarPrimary").value);
+      const cmpVal = document.getElementById("radarCompare").value;
+      const id2 = cmpVal === "NONE" ? null : Number(cmpVal);
+      const weightScaled = document.getElementById("radarWeightMode").checked;
+
+      const w1 = wallets[id1];
+      const w2 = id2 !== null ? wallets[id2] : null;
+      const wV = normWeights(state.weights.vault);
+      const maxW = Math.max(wV[0]/5, wV[1]/3, wV[2]/4);
+
+      function axisFactor(i) {
+        if (!weightScaled) return 1;
+        const perCrit = i < 5 ? wV[0]/5 : (i < 8 ? wV[1]/3 : wV[2]/4);
+        return 0.45 + 0.55 * (perCrit / maxW);
+      }
+
+      document.getElementById("radarTitle").textContent = w1.name;
+      document.getElementById("radarSub").textContent = `${w1.type} · ${w1.cat} · ${w1.vendor} · ${w1.scope}`;
+      document.getElementById("radarScoreBadges").innerHTML = `
+        <span class="score-pill ${scoreClass(w1.vault)}" title="Vault Score">Vault ${w1.vault.toFixed(2)}</span>
+        <span class="score-pill ${scoreClass(w1.burner)}" title="Burner Score">Burner ${w1.burner.toFixed(2)}</span>
+      `;
+      document.getElementById("radarEvidence").innerHTML = `<strong style="color:var(--accent)">Evidence:</strong> ${w1.note}`;
+
+      const svg = document.getElementById("radarSvg");
+      const cx = 250, cy = 235, R = 155, N = 12;
+      let out = "";
+
+      // Concentric rings (1..5)
+      for (let lvl = 1; lvl <= 5; lvl++) {
+        const pts = [];
+        for (let i = 0; i < N; i++) {
+          const ang = (Math.PI * 2 * i / N) - Math.PI / 2;
+          const r = (R * lvl / 5) * axisFactor(i);
+          pts.push(`${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`);
+        }
+        out += `<polygon points="${pts.join(" ")}" fill="none" stroke="currentColor" stroke-opacity="${lvl === 5 ? 0.28 : 0.12}" stroke-width="1"/>`;
+        if (!weightScaled) {
+          out += `<text x="${cx + 4}" y="${cy - (R * lvl / 5) + 4}" fill="currentColor" opacity="0.45" font-size="9">${lvl}</text>`;
+        }
+      }
+
+      // Axes & Labels
+      const pillarColors = { A: "#3fb950", B: "#58a6ff", C: "#d2a8ff" };
+      for (let i = 0; i < N; i++) {
+        const ang = (Math.PI * 2 * i / N) - Math.PI / 2;
+        const rMax = R * axisFactor(i);
+        const x2 = cx + rMax * Math.cos(ang);
+        const y2 = cy + rMax * Math.sin(ang);
+        const lx = cx + (R + 34) * Math.cos(ang);
+        const ly = cy + (R + 26) * Math.sin(ang);
+        const c = CRITERIA[i];
+        out += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${pillarColors[c.pillar]}" stroke-opacity="0.35" stroke-width="1"/>`;
+        const anchor = Math.cos(ang) > 0.25 ? "start" : (Math.cos(ang) < -0.25 ? "end" : "middle");
+        out += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" fill="${pillarColors[c.pillar]}" font-size="10.5" font-weight="600" text-anchor="${anchor}">${c.id} ${c.short}</text>`;
+      }
+
+      // Draw polygon helper
+      function polyMarkup(wallet, stroke, fill, showDots) {
+        const pts = [];
+        let dots = "";
+        for (let i = 0; i < N; i++) {
+          const ang = (Math.PI * 2 * i / N) - Math.PI / 2;
+          const r = (R * wallet.s[i] / 5) * axisFactor(i);
+          const x = cx + r * Math.cos(ang);
+          const y = cy + r * Math.sin(ang);
+          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+          if (showDots) {
+            dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${stroke}" stroke="var(--bg)" stroke-width="1.2"/>`;
+          }
+        }
+        return `<polygon points="${pts.join(" ")}" fill="${fill}" fill-opacity="0.24" stroke="${stroke}" stroke-width="2.4"/>${dots}`;
+      }
+
+      if (w2) out += polyMarkup(w2, "#d2a8ff", "#d2a8ff", false);
+      out += polyMarkup(w1, "#3fb950", "#3fb950", true);
+      svg.innerHTML = out;
+
+      document.getElementById("radarLegend").innerHTML = `
+        <span class="legend-item"><span class="legend-dot" style="background:#3fb950"></span>${w1.name} (Vault ${w1.vault.toFixed(2)})</span>
+        ${w2 ? `<span class="legend-item"><span class="legend-dot" style="background:#d2a8ff"></span>${w2.name} (Vault ${w2.vault.toFixed(2)})</span>` : ""}
+        <span class="legend-item" style="color:var(--text-muted);font-size:0.76rem;">Green=Pillar A · Blue=Pillar B · Purple=Pillar C</span>
+      `;
+
+      // Live Sliders
+      const slidersEl = document.getElementById("radarSliders");
+      slidersEl.innerHTML = CRITERIA.map((c, i) => `
+        <div class="slider-card">
+          <div class="slider-head">
+            <span>${c.id} ${c.short}</span>
+            <strong id="rval-${i}">${w1.s[i]} / 5</strong>
+          </div>
+          <input type="range" min="1" max="5" step="1" value="${w1.s[i]}" data-idx="${i}">
+        </div>
+      `).join("");
+
+      slidersEl.querySelectorAll('input[type="range"]').forEach(inp => {
+        inp.addEventListener("input", () => {
+          const ci = Number(inp.dataset.idx);
+          state.scores[id1][ci] = Number(inp.value);
+          saveState();
+          renderAll({ skipSliderRebuild: true });
+          document.getElementById(`rval-${ci}`).textContent = `${inp.value} / 5`;
+        });
+      });
+    }
+
+    // ========================
+    // 3. SCATTER & QUADRANT PLOTS
+    // ========================
+    function getFilteredPlotWallets(wallets) {
+      const cat = document.getElementById("plotCatFilter").value;
+      return wallets.filter(w => {
+        if (plotTypeFilter !== "ALL" && w.type !== plotTypeFilter) return false;
+        if (cat !== "ALL" && w.cat !== cat) return false;
+        return true;
+      });
+    }
+
+    function drawPlot({ svgId, wallets, xFn, yFn, xLabel, yLabel, xMin, xMax, yMin, yMax, quadLabels, splitX, splitY, width, height }) {
+      const svg = document.getElementById(svgId);
+      const showLabels = document.getElementById("plotShowLabels").checked;
+      const padL = 52, padR = 24, padT = 22, padB = 46;
+      const pw = width - padL - padR;
+      const ph = height - padT - padB;
+      const sx = v => padL + ((v - xMin) / (xMax - xMin)) * pw;
+      const sy = v => padT + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+      let out = `<rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2"/>`;
+
+      // Grid lines
+      for (let v = Math.ceil(xMin); v <= xMax; v += 0.5) {
+        const x = sx(v);
+        out += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT+ph}" stroke="currentColor" stroke-opacity="0.08"/>`;
+        if (Number.isInteger(v)) {
+          out += `<text x="${x.toFixed(1)}" y="${padT+ph+16}" fill="currentColor" opacity="0.55" font-size="10" text-anchor="middle">${v}</text>`;
+        }
+      }
+      for (let v = Math.ceil(yMin); v <= yMax; v += 0.5) {
+        const y = sy(v);
+        out += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL+pw}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-opacity="0.08"/>`;
+        if (Number.isInteger(v)) {
+          out += `<text x="${padL-8}" y="${(y+3).toFixed(1)}" fill="currentColor" opacity="0.55" font-size="10" text-anchor="end">${v}</text>`;
+        }
+      }
+
+      // Quadrant crosshairs & labels
+      if (quadLabels) {
+        const qx = sx(splitX), qy = sy(splitY);
+        out += `<line x1="${qx.toFixed(1)}" y1="${padT}" x2="${qx.toFixed(1)}" y2="${padT+ph}" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="5,5"/>`;
+        out += `<line x1="${padL}" y1="${qy.toFixed(1)}" x2="${padL+pw}" y2="${qy.toFixed(1)}" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="5,5"/>`;
+        out += `<text x="${padL+8}" y="${padT+16}" fill="currentColor" opacity="0.45" font-size="10" font-weight="600">${quadLabels.tl}</text>`;
+        out += `<text x="${padL+pw-8}" y="${padT+16}" fill="#3fb950" opacity="0.7" font-size="10" font-weight="600" text-anchor="end">${quadLabels.tr}</text>`;
+        out += `<text x="${padL+8}" y="${padT+ph-8}" fill="currentColor" opacity="0.38" font-size="10" font-weight="600">${quadLabels.bl}</text>`;
+        out += `<text x="${padL+pw-8}" y="${padT+ph-8}" fill="#d2a8ff" opacity="0.7" font-size="10" font-weight="600" text-anchor="end">${quadLabels.br}</text>`;
+      }
+
+      // Axis titles
+      out += `<text x="${padL + pw/2}" y="${height - 8}" fill="currentColor" font-size="11.5" font-weight="600" text-anchor="middle">${xLabel} →</text>`;
+      out += `<text x="15" y="${padT + ph/2}" fill="currentColor" font-size="11.5" font-weight="600" text-anchor="middle" transform="rotate(-90 15 ${padT + ph/2})">${yLabel} →</text>`;
+
+      // Deterministic small jitter for overlapping points
+      const seen = new Map();
+      const highlightNames = new Set([
+        "BitBox02 (Multi / BTC-only)", "Blockstream Jade / Plus", "Foundation Passport",
+        "Coldcard Mk4 / Q", "Trezor (Safe 3 / Safe 5)", "Keystone 3 Pro", "Ledger (Nano S+/X/Flex/Stax)",
+        "Tangem (2.0 / Ring)", "Rabby Wallet", "MetaMask", "Sparrow Wallet", "Safe (Gnosis Safe)",
+        "Phantom", "Atomic Wallet", "Trust Wallet", "Zengo", "Fireblocks"
+      ]);
+
+      wallets.forEach(w => {
+        const xv = xFn(w), yv = yFn(w);
+        const key = `${xv.toFixed(2)},${yv.toFixed(2)}`;
+        const count = seen.get(key) || 0;
+        seen.set(key, count + 1);
+        const angle = count * 2.399;
+        const jx = count === 0 ? 0 : Math.cos(angle) * 5.5;
+        const jy = count === 0 ? 0 : Math.sin(angle) * 5.5;
+        const cx = sx(xv) + jx;
+        const cy = sy(yv) + jy;
+        const color = w.type === "Hardware" ? "#3fb950" : "#d2a8ff";
+        out += `<circle class="plot-dot" data-wid="${w.id}" data-x="${xv.toFixed(2)}" data-y="${yv.toFixed(2)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${w.modified ? 6.5 : 5.2}" fill="${color}" fill-opacity="0.85" stroke="var(--bg)" stroke-width="1"/>`;
+        if (showLabels && (wallets.length <= 20 || highlightNames.has(w.name))) {
+          const shortName = w.name.split(" (")[0];
+          const tx = cx > padL + pw - 90 ? cx - 8 : cx + 7;
+          const anchor = cx > padL + pw - 90 ? "end" : "start";
+          out += `<text x="${tx.toFixed(1)}" y="${(cy + 3).toFixed(1)}" fill="currentColor" opacity="0.82" font-size="9.5" text-anchor="${anchor}" pointer-events="none">${shortName}</text>`;
+        }
+      });
+
+      svg.innerHTML = out;
+
+      svg.querySelectorAll(".plot-dot").forEach(dot => {
+        const wid = Number(dot.dataset.wid);
+        const w = wallets.find(item => item.id === wid);
+        dot.addEventListener("mousemove", evt => {
+          showTooltip(evt, `
+            <strong>${w.name}</strong>
+            <div class="tt-meta">${w.type} · ${w.cat} · ${w.scope}</div>
+            <div>X (${xLabel}): <b>${dot.dataset.x}</b></div>
+            <div>Y (${yLabel}): <b>${dot.dataset.y}</b></div>
+            <div>Vault: <b>${w.vault.toFixed(2)}</b> · Burner: <b>${w.burner.toFixed(2)}</b></div>
+            <div style="margin-top:4px;font-size:0.74rem;color:var(--accent)">Click dot to inspect Radar</div>
+          `);
+        });
+        dot.addEventListener("mouseleave", hideTooltip);
+        dot.addEventListener("click", () => { hideTooltip(); openWalletInRadar(wid); });
+      });
+    }
+
+    const METRIC_OPTIONS = [
+      { id: "vault", label: "Vault Score", fn: w => w.vault },
+      { id: "burner", label: "Burner Score", fn: w => w.burner },
+      { id: "pA", label: "Pillar A: Security Architecture", fn: w => w.pA },
+      { id: "pB", label: "Pillar B: Trust & Track Record", fn: w => w.pB },
+      { id: "pC", label: "Pillar C: Privacy, Ops & UX", fn: w => w.pC },
+      ...CRITERIA.map((c, i) => ({ id: c.id, label: `${c.id}: ${c.name}`, fn: w => w.s[i] }))
+    ];
+
+    function renderPlots(wallets) {
+      const list = getFilteredPlotWallets(wallets);
+
+      drawPlot({
+        svgId: "quad1Svg", wallets: list,
+        xFn: w => w.pC, yFn: w => w.secAB,
+        xLabel: "Usability, Privacy & Ops (Pillar C)", yLabel: "Security & Trust (Pillars A+B)",
+        xMin: 2.0, xMax: 5.0, yMin: 1.5, yMax: 5.0,
+        splitX: 3.5, splitY: 3.5, width: 540, height: 400,
+        quadLabels: { tl: "HIGH SECURITY / SPECIALIST UX", tr: "HIGH SECURITY / HIGH USABILITY", bl: "LOWER ASSURANCE / FRICTION", br: "CONVENIENCE / HOT DRIVERS" }
+      });
+
+      drawPlot({
+        svgId: "quad2Svg", wallets: list,
+        xFn: w => w.burner, yFn: w => w.vault,
+        xLabel: "Burner Fitness Score", yLabel: "Vault Fitness Score",
+        xMin: 2.5, xMax: 4.8, yMin: 2.0, yMax: 4.8,
+        splitX: 3.65, splitY: 3.65, width: 540, height: 400,
+        quadLabels: { tl: "DEDICATED COLD VAULTS", tr: "HYBRID / TOP ALL-ROUNDERS", bl: "NICHE / HIGHER RISK", br: "DEDICATED HOT BURNERS" }
+      });
+
+      const mx = METRIC_OPTIONS.find(m => m.id === document.getElementById("scatterX").value) || METRIC_OPTIONS[2];
+      const my = METRIC_OPTIONS.find(m => m.id === document.getElementById("scatterY").value) || METRIC_OPTIONS[3];
+      drawPlot({
+        svgId: "customScatterSvg", wallets: list,
+        xFn: mx.fn, yFn: my.fn,
+        xLabel: mx.label, yLabel: my.label,
+        xMin: 0.8, xMax: 5.2, yMin: 0.8, yMax: 5.2,
+        quadLabels: null, width: 960, height: 430
+      });
+    }
+
+    // ========================
+    // 4. CATEGORY BENCHMARK & HEATMAP
+    // ========================
+    function renderExtraVisuals(wallets) {
+      // Category Range Chart
+      const svg = document.getElementById("catRangeSvg");
+      const width = 960, height = 390, padL = 225, padR = 45, padT = 20, padB = 34;
+      const pw = width - padL - padR, ph = height - padT - padB;
+      const sx = v => padL + ((v - 1.5) / 3.5) * pw;
+      const rowH = ph / CATEGORIES.length;
+
+      let out = "";
+      for (let v = 2.0; v <= 5.0; v += 0.5) {
+        const x = sx(v);
+        out += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT+ph}" stroke="currentColor" stroke-opacity="0.12"/>`;
+        out += `<text x="${x.toFixed(1)}" y="${height-10}" fill="currentColor" opacity="0.55" font-size="10.5" text-anchor="middle">${v.toFixed(1)}</text>`;
+      }
+
+      CATEGORIES.forEach((c, idx) => {
+        const items = wallets.filter(w => w.cat === c.id);
+        const vals = items.map(w => w.vault);
+        const min = Math.min(...vals), max = Math.max(...vals);
+        const avg = vals.reduce((a,b)=>a+b,0) / vals.length;
+        const y = padT + idx * rowH + rowH / 2;
+        const color = c.type === "Hardware" ? "#3fb950" : "#d2a8ff";
+
+        out += `<text x="${padL-10}" y="${(y+4).toFixed(1)}" fill="currentColor" font-size="11.5" font-weight="600" text-anchor="end">${c.name} (${items.length})</text>`;
+        out += `<line x1="${sx(min).toFixed(1)}" y1="${y.toFixed(1)}" x2="${sx(max).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${color}" stroke-width="5" stroke-opacity="0.38" stroke-linecap="round"/>`;
+        out += `<circle cx="${sx(min).toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${color}" opacity="0.65"/>`;
+        out += `<circle cx="${sx(max).toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${color}" opacity="0.65"/>`;
+        out += `<circle cx="${sx(avg).toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${color}" stroke="var(--bg)" stroke-width="1.5"/>`;
+        out += `<text x="${(sx(max)+9).toFixed(1)}" y="${(y+4).toFixed(1)}" fill="${color}" font-size="10.5" font-weight="700">${avg.toFixed(2)}</text>`;
+      });
+      svg.innerHTML = out;
+
+      // Heatmap
+      const hmFilter = document.getElementById("hmFilter").value;
+      const hmSort = document.getElementById("hmSort").value;
+      let list = wallets.filter(w => hmFilter === "ALL" || w.type === hmFilter);
+      list.sort((a,b) => {
+        if (hmSort === "burner_desc") return b.burner - a.burner;
+        if (hmSort === "cat_asc") return a.cat.localeCompare(b.cat) || b.vault - a.vault;
+        return b.vault - a.vault;
+      });
+
+      document.getElementById("heatmapBody").innerHTML = list.map(w => `
+        <tr class="wallet-row" data-wid="${w.id}">
+          <td><strong>${w.name}</strong></td>
+          <td><span class="code-tag">${w.cat}</span></td>
+          ${w.s.map(v => `<td><div class="hm-cell hm-${v}">${v}</div></td>`).join("")}
+          <td><span class="score-pill ${scoreClass(w.vault)}">${w.vault.toFixed(2)}</span></td>
+          <td><span class="score-pill ${scoreClass(w.burner)}">${w.burner.toFixed(2)}</span></td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll("#heatmapBody .wallet-row").forEach(r => {
+        r.addEventListener("click", () => openWalletInRadar(Number(r.dataset.wid)));
+      });
+    }
+
+    // ========================
+    // 5. FULL TABLE
+    // ========================
+    function renderTable(wallets) {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+      const sort = document.getElementById("sortSelect").value;
+
+      let list = wallets.filter(w => {
+        if (tableTypeFilter !== "ALL" && w.type !== tableTypeFilter) return false;
+        if (cat !== "ALL" && w.cat !== cat) return false;
+        if (q) return `${w.name} ${w.vendor} ${w.scope} ${w.cat} ${w.note}`.toLowerCase().includes(q);
+        return true;
+      });
+
+      list.sort((a,b) => {
+        if (sort === "vault_desc") return b.vault - a.vault;
+        if (sort === "burner_desc") return b.burner - a.burner;
+        if (sort === "pA_desc") return b.pA - a.pA;
+        if (sort === "pB_desc") return b.pB - a.pB;
+        if (sort === "pC_desc") return b.pC - a.pC;
+        return a.name.localeCompare(b.name);
+      });
+
+      document.getElementById("resultCount").textContent = `Showing ${list.length} of ${wallets.length} wallets`;
+      const tbody = document.getElementById("catalogBody");
+      tbody.innerHTML = list.map(w => `
+        <tr class="wallet-row" data-wid="${w.id}">
+          <td><strong>${w.name}</strong> ${w.modified ? '<span class="badge badge-mod">Edited</span>' : ''}<div style="font-size:0.75rem;color:var(--text-muted)">${w.vendor}</div></td>
+          <td><span class="badge ${w.type === "Hardware" ? "badge-hw" : "badge-sw"}">${w.type}</span></td>
+          <td><span class="code-tag">${w.cat}</span></td>
+          <td>${w.scope}</td>
+          <td>${w.pA.toFixed(2)}</td>
+          <td>${w.pB.toFixed(2)}</td>
+          <td>${w.pC.toFixed(2)}</td>
+          <td><span class="score-pill ${scoreClass(w.vault)}">${w.vault.toFixed(2)}</span></td>
+          <td><span class="score-pill ${scoreClass(w.burner)}">${w.burner.toFixed(2)}</span></td>
+          <td><button type="button" class="open-radar-btn" data-wid="${w.id}" style="padding:4px 8px;font-size:0.76rem;">Radar / Edit</button></td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll(".open-radar-btn").forEach(btn => {
+        btn.addEventListener("click", evt => {
+          evt.stopPropagation();
+          openWalletInRadar(Number(btn.dataset.wid));
+        });
+      });
+    }
+
+    // ========================
+    // 6. WEIGHTS & RUBRIC
+    // ========================
+    function syncWeightLabels() {
+      const wV = normWeights(state.weights.vault);
+      const wB = normWeights(state.weights.burner);
+      document.getElementById("wVaultA").value = state.weights.vault[0];
+      document.getElementById("wVaultB").value = state.weights.vault[1];
+      document.getElementById("wVaultC").value = state.weights.vault[2];
+      document.getElementById("wVaultALabel").textContent = `${Math.round(wV[0]*100)}%`;
+      document.getElementById("wVaultBLabel").textContent = `${Math.round(wV[1]*100)}%`;
+      document.getElementById("wVaultCLabel").textContent = `${Math.round(wV[2]*100)}%`;
+
+      document.getElementById("wBurnerA").value = state.weights.burner[0];
+      document.getElementById("wBurnerB").value = state.weights.burner[1];
+      document.getElementById("wBurnerC").value = state.weights.burner[2];
+      document.getElementById("wBurnerALabel").textContent = `${Math.round(wB[0]*100)}%`;
+      document.getElementById("wBurnerBLabel").textContent = `${Math.round(wB[1]*100)}%`;
+      document.getElementById("wBurnerCLabel").textContent = `${Math.round(wB[2]*100)}%`;
+    }
+
+    function renderAll(opts = {}) {
+      const wallets = getComputedWallets();
+      renderStats(wallets);
+      if (!opts.skipSliderRebuild) renderRadar();
+      else {
+        // Light update of radar SVG & badges without destroying active slider focus
+        const id1 = Number(document.getElementById("radarPrimary").value);
+        const w1 = wallets[id1];
+        document.getElementById("radarScoreBadges").innerHTML = `
+          <span class="score-pill ${scoreClass(w1.vault)}">Vault ${w1.vault.toFixed(2)}</span>
+          <span class="score-pill ${scoreClass(w1.burner)}">Burner ${w1.burner.toFixed(2)}</span>
+        `;
+        // Re-render SVG only
+        const tmpSliders = document.getElementById("radarSliders").innerHTML;
+        const activeIdx = document.activeElement?.dataset?.idx;
+        renderRadar();
+        if (activeIdx !== undefined) {
+          const el = document.querySelector(`#radarSliders input[data-idx="${activeIdx}"]`);
+          if (el) el.focus();
+        }
+      }
+      renderPlots(wallets);
+      renderExtraVisuals(wallets);
+      renderTable(wallets);
+    }
+
+    // ========================
+    // INIT CONTROLS
+    // ========================
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tabId ? "true" : "false"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabId}`));
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Populate dropdowns
+    const radarPrimary = document.getElementById("radarPrimary");
+    const radarCompare = document.getElementById("radarCompare");
+    radarCompare.innerHTML = `<option value="NONE">— None (Single Wallet) —</option>`;
+    BASELINE_WALLETS.forEach((w, i) => {
+      const label = `${w.name} [${w.cat}]`;
+      radarPrimary.appendChild(new Option(label, String(i)));
+      radarCompare.appendChild(new Option(label, String(i)));
+    });
+    radarPrimary.value = "9"; // BitBox02 default
+    radarCompare.value = "10"; // Ledger default overlay for instant contrast
+
+    ["plotCatFilter", "categoryFilter"].forEach(id => {
+      const sel = document.getElementById(id);
+      CATEGORIES.forEach(c => sel.appendChild(new Option(c.name, c.id)));
+    });
+
+    const sxSel = document.getElementById("scatterX");
+    const sySel = document.getElementById("scatterY");
+    METRIC_OPTIONS.forEach(m => {
+      sxSel.appendChild(new Option(m.label, m.id));
+      sySel.appendChild(new Option(m.label, m.id));
+    });
+    sxSel.value = "pC";
+    sySel.value = "pA";
+
+    document.getElementById("rubricBody").innerHTML = CRITERIA.map(c => `
+      <tr>
+        <td><span class="code-tag">${c.id}</span></td>
+        <td>${c.pillarName}</td>
+        <td><strong>${c.name}</strong></td>
+        <td>${c.evidence}</td>
+        <td>${c.scale}</td>
+      </tr>
+    `).join("");
+
+    // Event bindings
+    radarPrimary.addEventListener("change", () => renderRadar());
+    radarCompare.addEventListener("change", () => renderRadar());
+    document.getElementById("radarWeightMode").addEventListener("change", () => renderRadar());
+
+    document.getElementById("resetSingleBtn").addEventListener("click", () => {
+      const id = Number(radarPrimary.value);
+      state.scores[id] = [...BASELINE_WALLETS[id].s];
+      saveState();
+      renderAll();
+    });
+
+    document.querySelectorAll(".plot-type-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".plot-type-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        plotTypeFilter = btn.dataset.type;
+        renderPlots(getComputedWallets());
+      });
+    });
+    ["plotCatFilter", "plotShowLabels", "scatterX", "scatterY"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => renderPlots(getComputedWallets()));
+    });
+
+    ["hmFilter", "hmSort"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => renderExtraVisuals(getComputedWallets()));
+    });
+
+    document.querySelectorAll(".tbl-type-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tbl-type-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        tableTypeFilter = btn.dataset.type;
+        renderTable(getComputedWallets());
+      });
+    });
+    ["searchInput", "categoryFilter", "sortSelect"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => renderTable(getComputedWallets()));
+      document.getElementById(id).addEventListener("change", () => renderTable(getComputedWallets()));
+    });
+
+    // Dynamic weight sliders
+    [["wVaultA","vault",0],["wVaultB","vault",1],["wVaultC","vault",2],
+     ["wBurnerA","burner",0],["wBurnerB","burner",1],["wBurnerC","burner",2]].forEach(([elId, prof, idx]) => {
+      document.getElementById(elId).addEventListener("input", e => {
+        state.weights[prof][idx] = Number(e.target.value);
+        syncWeightLabels();
+        saveState();
+        renderAll();
+      });
+    });
+
+    // Global actions
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const r = document.documentElement;
+      r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = {
+        scores: BASELINE_WALLETS.map(w => [...w.s]),
+        weights: { vault: [...DEFAULT_WEIGHTS.vault], burner: [...DEFAULT_WEIGHTS.burner] }
+      };
+      saveState();
+      syncWeightLabels();
+      renderAll();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const data = { weights: state.weights, wallets: getComputedWallets() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "crypto-wallet-scores.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    syncWeightLabels();
+    renderAll();
+  </script>
+</body>
+</html>
