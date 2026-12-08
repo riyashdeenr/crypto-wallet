@@ -1,7 +1,31 @@
 # Crypto Wallet Security Analysis Project
 
+> **Live Interactive Visual Lab:** https://riyashdeenr.github.io/crypto-wallet/ *(or open `index.html` directly in any browser — 100% offline-capable, zero dependencies)*  
 > **Current Phase:** Phase 3 Complete — Synthesis, Quadrants, Threat Model & Recommended Stacks  
 > **Next Step:** Targeted factual deep-dives (CVEs, audit reports, live pricing) on shortlisted candidates.
+
+---
+
+## How to Use the Interactive Visual Lab (`index.html`)
+
+The dashboard is a **zero-backend, client-side security lab**. Any visitor can customize scores, weights, prices, notes, or add new wallets—changes stay private in your own browser (`localStorage`) and never affect anyone else.
+
+### 1. Navigating the 6 Tabs
+| Tab | What You Can Do |
+| :--- | :--- |
+| **1. Individual Radar & Live Editor** | Select any wallet to inspect its **12-axis Radar Plot**, overlay a second wallet for head-to-head comparison, toggle **Weight-Scaled Radar**, and drag any criterion slider (`1–5`) or edit its price/notes to update all charts live. |
+| **2. Scatter & Quadrant Plots** | Explore **Quadrant 1** (*Security & Trust vs. Usability*), **Quadrant 2** (*Vault Fitness vs. Burner Fitness*), and a **Custom Scatter Explorer** (plot any metric vs. any metric). Hover any dot for details, or **click a dot** to jump straight to its Radar editor. |
+| **3. Benchmarks & Heatmap** | Compare architectural classes (`H1–S7`) with the **Category Min–Max Range & Average Chart**, and scan the color-coded **12-Criterion Risk Heatmap** to spot red flags (`1–2`) at a glance. |
+| **4. Threat Model, Stack & Price** | Simulate a 2-wallet **Hardware Vault + Software Burner** combo on a combined radar, check the **Price-to-Security Efficiency Plot** (Hardware USD vs. Vault Score), and inspect the **6-Vector Attack Coverage Matrix**. |
+| **5. Full Scored Table** | Search, filter (Hardware/Software/Category), and sort all 65+ wallets by Vault Score, Burner Score, or individual Pillars. |
+| **6. Dynamic Weights & Rubric** | Apply 1-click threat-model presets (**Balanced Default**, **Bitcoin-Only Purist**, **DeFi Clear-Signing**), tune **Vault/Burner Pillar weights**, or open the **Advanced 12 Sub-Criterion Multipliers (`0x` Ignore → `3x` Critical)** drawer. |
+
+### 2. Customizing, Saving & Sharing
+* **Auto-Saved Diffs:** Only your changes (diffs from the official baseline) are saved in `localStorage`. If the official baseline is updated later, you automatically receive the latest baseline for every wallet you haven't manually edited.
+* **`+ Add Wallet`:** Add any new Hardware or Software wallet—it immediately joins every chart, dropdown, heatmap, threat matrix, and price plot.
+* **`Copy Share Link`:** Encodes your custom weights, edits, and custom wallets into a compact `#cfg=...` URL hash. Anyone opening your link previews your exact configuration and can choose **Save to My Browser** or **Return to Official Baseline**.
+* **`Export JSON` / `Import JSON`:** Download your custom configuration to disk or load a previously saved JSON file.
+* **`Reset Baseline`:** Click **Reset Baseline** (or clear browser site data) at any time to restore the official default scores and weights.
 
 ---
 
