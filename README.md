@@ -27,6 +27,34 @@ The dashboard is a **zero-backend, client-side security lab**. Any visitor can c
 * **`Export JSON` / `Import JSON`:** Download your custom configuration to disk or load a previously saved JSON file.
 * **`Reset Baseline`:** Click **Reset Baseline** (or clear browser site data) at any time to restore the official default scores and weights.
 
+### 3. How Scoring, Pillar Weights & Multipliers Work (With Examples)
+
+Every wallet's **factual score stays on a `1–5` scale** across all 12 criteria. Instead of forcing you to edit factual scores to match your preferences, you adjust **Pillar Weights** and **Sub-Criterion Multipliers (`0x`, `0.5x`, `1x`, `2x`, `3x`)**—and the math automatically normalizes back to a `1.00–5.00` scale.
+
+#### Example 1: Sub-Criterion Multipliers — Coldcard's Pillar C (Bitcoin-Only Purist)
+Coldcard's factual `1–5` scores in Pillar C are:
+`C1 Privacy = 5` · `C2 Ecosystem Scope = 1` *(Bitcoin-only)* · `C3 UX = 3` · `C4 Cost/Attest = 4`
+
+* **Default (`1x` on all four criteria):**
+  ```text
+  (5×1 + 1×1 + 3×1 + 4×1) / (1 + 1 + 1 + 1) = 13 / 4 = 3.25
+  ```
+* **Bitcoin-Only Purist (`C2 Scope = 0x Ignore`, `C1 Privacy = 2x High`, others `1x`):**
+  ```text
+  (5×2 + 1×0 + 3×1 + 4×1) / (2 + 0 + 1 + 1) = 17 / 4 = 4.25
+  ```
+Coldcard's factual `1/5` multi-chain score stays honest, while its Pillar C score jumps from **3.25 → 4.25** to reflect that a Bitcoin-only user doesn't care about altcoin support.
+
+#### Example 2: Sub-Criterion Multipliers — DeFi Power User (Pillar A)
+Suppose you interact with complex EVM smart contracts daily: you are terrified of **Blind Signing (`A4`)**, but comfortable with a **USB-C connection (`A3`)**.
+* In Tab 6 (**Advanced Multipliers**), set **`A4 Clear Signing = 3x (Critical)`** and **`A3 Air-Gap = 0.5x (Low)`**.
+* Immediately, wallets with strong transaction decoding/simulation (**GridPlus Lattice1**, **Rabby Wallet**, **Keystone 3 Pro**) rise in your rankings, while screenless NFC cards (`A4 = 1`) drop sharply—without altering any underlying factual scores.
+
+#### Example 3: Why One Wallet Gets Two Scores (Vault vs. Burner)
+* **Vault Profile (Cold Storage):** `50% Pillar A (Security) + 35% Pillar B (Trust) + 15% Pillar C (Ops/UX)`
+* **Burner Profile (Active Daily):** `30% Pillar A (Security) + 20% Pillar B (Trust) + 50% Pillar C (Ops/UX)`
+* As a result, an air-gapped hardware signer like **Coldcard** scores **4.42 Vault / 3.94 Burner**, while an EVM browser wallet like **Rabby** scores **3.97 Vault / 4.08 Burner**—highlighting why pairing **1 Hardware Vault + 1 Software Burner** (testable in **Tab 4**) beats trying to force one wallet to do both jobs.
+
 ---
 
 ## Project Roadmap
