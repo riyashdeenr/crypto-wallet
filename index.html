@@ -594,7 +594,7 @@
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
           <div>
             <h3 style="margin:0;">3. Attack-Vector Coverage Matrix (Real-World Crypto Threats)</h3>
-            <p class="subtitle">Dynamically derived from each wallet's live scores across 6 primary threat vectors. Click any wallet to edit.</p>
+            <p class="subtitle">Dynamically derived from each wallet's live scores across 6 primary threat vectors. <em>Note: No wallet makes a user immune to social engineering—T1 caps at Mitigated (UI).</em></p>
           </div>
           <select id="tmFilter" class="select-input" style="min-width:170px;">
             <option value="ALL">All Wallets</option>
@@ -1507,6 +1507,9 @@
       const f = document.getElementById("tmFilter").value;
       const list = wallets.filter(w => f === "ALL" || w.type === f).sort((a,b) => b.vault - a.vault);
       const pill = l => l === 2 ? `<span class="tm-pill tm-prot">Protected</span>` : (l === 1 ? `<span class="tm-pill tm-part">Partial</span>` : `<span class="tm-pill tm-exp">Exposed</span>`);
+      const phishPill = l => l === 2
+        ? `<span class="tm-pill tm-part" style="border:1px solid var(--hw-color);color:var(--hw-color);background:var(--hw-soft);" title="UI warnings/clear signing reduce risk, but no wallet stops human social engineering">Mitigated (UI)</span>`
+        : (l === 1 ? `<span class="tm-pill tm-part" title="Limited UI warning; still relies heavily on user vigilance">Partial</span>` : `<span class="tm-pill tm-exp">Exposed</span>`);
 
       document.getElementById("threatBody").innerHTML = list.map(w => {
         const [A1,A2,A3,A4,A5, B1,B2,B3] = w.s;
@@ -1519,7 +1522,7 @@
         return `
           <tr class="wallet-row" data-wname="${encodeURIComponent(w.name)}">
             <td><strong>${w.name}</strong></td><td><span class="code-tag">${w.cat}</span></td>
-            <td>${pill(t1)}</td><td>${pill(t2)}</td><td>${pill(t3)}</td>
+            <td>${phishPill(t1)}</td><td>${pill(t2)}</td><td>${pill(t3)}</td>
             <td>${pill(t4)}</td><td>${pill(t5)}</td><td>${pill(t6)}</td>
           </tr>
         `;
