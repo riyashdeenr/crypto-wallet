@@ -12,9 +12,13 @@ Plotting **Vault Fitness** (`50% Security / 35% Trust / 15% Ops`) against **Burn
 - **Air-gapped hardware signers (`H1`)** dominate long-term cold storage (`Vault Avg: 4.21`), but suffer from deliberate operational friction and narrower ecosystem reach (especially Bitcoin-only signers).
 - **Browser & mobile Web3 wallets (`S1/S2`)** excel at daily DeFi/dApp speed and pre-sign transaction simulation, but live on general-purpose connected endpoints (`A2 = 2, A3 = 1`), making them structurally unsuitable for holding serious long-term savings.
 
-### Finding 2: Open-Source + Secure Element Is the Modern Hardware Baseline
-Older hardware wallets forced a trade-off between **open-source without a Secure Element** (vulnerable to physical chip extraction) or **Secure Element with closed-source firmware** (requiring blind trust in the vendor). Modern top-scoring hardware wallets have eliminated that trade-off:
-- **BitBox02 (4.55)**, **Blockstream Jade / Plus (4.53)**, **Foundation Passport (4.52)**, **Trezor Safe 3/5 (4.43)**, **Coldcard Mk4/Q (4.42)**, and **Keystone 3 Pro (4.42)** all combine strong hardware isolation with auditable open/source-available firmware and 3rd-party client independence.
+### Finding 2: Open-Source + Secure Element Is the Modern Hardware Baseline — And 2026 Track Records Matter
+Older hardware wallets forced a trade-off between **open-source without a Secure Element** or **Secure Element with closed-source firmware**. Modern top-scoring hardware wallets have eliminated that trade-off—and live **Dec 2026 verification** highlighted why continuous incident tracking (`B1`) is critical:
+- **Cleanest Verified Leaders (Dec 2026):** **Foundation Passport** (4.63 Vault, Keylabs audited), **BitBox02** (4.55 Vault, dual-chip ATECC608B + open-source MCU), **Blockstream Jade Plus / Jade** (4.57 / 4.53 Vault, open-source blind-oracle virtual SE), and **Trezor Safe 3 / Safe 5** (4.47 / 4.47 Vault, NDA-free Infineon OPTIGA EAL6+ SE).
+- **Notable 2026 Incidents Captured in Verified Baseline:**
+  - **Coldcard (Mk4 / Q):** July 2026 disclosure of a weak-RNG entropy flaw in legacy firmware (`<5.6.0` / `<1.5.0Q`, ~$89M–$130M swept; patched in `v5.6.2+` / `v1.5.2Q+`, requiring seed migration for affected seeds).
+  - **Keystone 3 Pro:** October 2026 website/analytics breach exposed customer PII and the WebAuth device-attestation key (zero user keys/funds lost; Keystone destroyed 18,835 unshipped devices and rotated the key).
+  - **Tangem:** July 2026 physical lab laser fault-injection disclosure (`SetPin`, requires decapping/lab equipment) + Oct 2026 third-party helpdesk PII breach (no funds lost).
 
 ### Finding 3: NFC Smart Cards (`H3`) Trade Clear Signing for Convenience
 NFC cards like **Tangem**, **Keycard**, **Satochip**, and **TapSigner** achieve strong physical chip isolation (`A2 = 5`, EAL6+ Secure Elements) at very low cost (\$25–\$99), **but they have no screen (`A4 = 1`)**.

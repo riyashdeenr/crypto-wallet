@@ -87,6 +87,8 @@
     .badge-sw { background: var(--sw-soft); color: var(--sw-color); }
     .badge-mod { background: var(--warn-soft); color: var(--warn); }
     .badge-custom { background: var(--accent-soft); color: var(--accent); }
+    .badge-ver { background: rgba(63, 185, 80, 0.14); color: var(--hw-color); border: 1px solid rgba(63, 185, 80, 0.4); font-size: 0.7rem; padding: 1px 6px; }
+    .badge-cap { background: var(--warn-soft); color: var(--warn); font-size: 0.68rem; padding: 1px 5px; border-radius: 4px; margin-left: 4px; font-weight: 700; vertical-align: middle; }
 
     button {
       font-family: inherit; cursor: pointer; border: 1px solid var(--border);
@@ -380,7 +382,7 @@
     <header>
       <div class="title-group">
         <h1>Crypto Wallet Security Analysis — Interactive Visual Lab</h1>
-        <p class="subtitle">Versioned Browser Storage · Shareable Delta Links · Pillar &amp; Sub-Criterion Multipliers · Custom Wallets</p>
+        <p class="subtitle">Contextual Security Evaluation (MCDA) · 69 Wallets (17 Live-Verified Dec 2026) · Vault Security Gate · Framework Mapped</p>
       </div>
       <div class="header-actions">
         <span id="modBadge" class="badge badge-live">Official Baseline</span>
@@ -607,8 +609,8 @@
             <thead>
               <tr>
                 <th>Wallet</th><th>Cat</th>
-                <th>T1: Phishing / Drainer</th><th>T2: Blind Signing</th><th>T3: PC Infostealer</th>
-                <th>T4: Physical Theft</th><th>T5: App / Supply Chain</th><th>T6: Vendor Shutdown</th>
+                <th>T1: Phishing (T1566)</th><th>T2: Blind Signing (EIP-712)</th><th>T3: Infostealer (T1555)</th>
+                <th>T4: Physical Theft (T1200)</th><th>T5: Supply Chain (T1195)</th><th>T6: Vendor Exit (CCSS)</th>
               </tr>
             </thead>
             <tbody id="threatBody"></tbody>
@@ -707,11 +709,12 @@
         <div id="multGrid" class="mult-grid"></div>
       </details>
 
-      <h2>Evaluation Rubric (12 Criteria)</h2>
+      <h2>Evaluation Rubric &amp; Framework Mapping (12 Criteria)</h2>
+      <p class="subtitle" style="margin-bottom:10px;"><strong>Non-Compensatory Vault Gate:</strong> Wallets with <code>A2 (Key Isolation) ≤ 2</code> (hot software keys on general OS/browser memory) are capped at <strong>3.00</strong> for standalone Cold Vault scoring. Pair them with a Hardware Signer in Tab 4 to evaluate a full 2-wallet stack.</p>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>ID</th><th>Pillar</th><th>Criterion</th><th>Factual Evidence Measured</th><th>Scoring Scale (1–5)</th></tr>
+            <tr><th>ID</th><th>Pillar</th><th>Criterion</th><th>Factual Evidence Measured</th><th>Scoring Scale (1–5)</th><th>Reference Standard / Mapping</th></tr>
           </thead>
           <tbody id="rubricBody"></tbody>
         </table>
@@ -719,14 +722,14 @@
     </section>
 
     <footer>
-      <span>Crypto Wallet Security Analysis — Interactive Visual Lab (Baseline v2026.12.v3 · 100% Static &amp; Offline-Capable)</span>
+      <span>Crypto Wallet Security Analysis — Contextual MCDA Lab (Baseline v2026.12.v4 · 17 Shortlist Wallets Live-Verified Dec 2026)</span>
       <span>Diff-only localStorage · Clear browser data or click Reset Baseline to restore defaults</span>
     </footer>
   </div>
 
   <script>
-    const BASELINE_VERSION = "2026.12.v3";
-    const STORAGE_KEY = "crypto_wallet_analysis_diff_v3";
+    const BASELINE_VERSION = "2026.12.v4";
+    const STORAGE_KEY = "crypto_wallet_analysis_diff_v4";
 
     const CATEGORIES = [
       { id: "H1", type: "Hardware", name: "H1: Air-Gapped Signers" },
@@ -743,48 +746,53 @@
     ];
 
     const CRITERIA = [
-      { id: "A1", short: "OpenSrc", pillar: "A", pillarName: "A. Security Architecture", name: "Source Code Transparency", evidence: "Open-source firmware, software, schematics, reproducible builds.", scale: "1: Closed → 3: Partial → 5: Fully Open + Reproducible" },
-      { id: "A2", short: "Isolation", pillar: "A", pillarName: "A. Security Architecture", name: "Key Isolation & Hardware Security", evidence: "Secure Element (EAL5+/6+), dual-chip, tamper resistance, PIN protection.", scale: "1: OS Memory → 3: Enclave/Vault → 5: Audited SE / Stateless" },
-      { id: "A3", short: "AirGap", pillar: "A", pillarName: "A. Security Architecture", name: "Communication Attack Surface", evidence: "Signing transport vectors (always online vs USB/BLE vs QR/MicroSD).", scale: "1: Always Online → 3: USB/BLE → 5: Strictly Air-Gapped" },
-      { id: "A4", short: "ClearSign", pillar: "A", pillarName: "A. Security Architecture", name: "Signing Transparency (Clear Signing)", evidence: "Human-readable decoding on trusted screen; ABI decoding / tx simulation.", scale: "1: Blind Only → 3: Basic Clear → 5: Full Clear / Simulation" },
-      { id: "A5", short: "Recovery", pillar: "A", pillarName: "A. Security Architecture", name: "Key Management & Recovery", evidence: "BIP-39 compliance, Passphrase (25th word), SLIP-39, PSBT/Multisig.", scale: "1: Proprietary → 3: BIP-39 → 5: BIP-39 + Passphrase + Multisig" },
-      { id: "B1", short: "Incidents", pillar: "B", pillarName: "B. Trust & Track Record", name: "Historical Security Incidents", evidence: "Documented key leaks, supply-chain hacks, SDK/PII incidents & remediation.", scale: "1: Unmitigated Loss → 3: Adjacent/Patched → 5: Clean Record" },
-      { id: "B2", short: "Audits", pillar: "B", pillarName: "B. Trust & Track Record", name: "Independent Audits & Bounties", evidence: "Public third-party audit coverage and active bug bounty programs.", scale: "1: None → 3: Periodic Audits → 5: Continuous + Active Bounty" },
-      { id: "B3", short: "Indep.", pillar: "B", pillarName: "B. Trust & Track Record", name: "Vendor Independence (Exit Risk)", evidence: "Survivability if vendor shuts down; 3rd-party open-source client support.", scale: "1: Hard Lock-in → 3: Seed Export → 5: Full 3rd-Party Interop" },
-      { id: "C1", short: "Privacy", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Privacy Posture", evidence: "Telemetry, default vendor RPC reliance, custom node / Tor / coin control.", scale: "1: Heavy Telemetry → 3: Opt-Out/RPC → 5: Zero Telemetry + Tor" },
-      { id: "C2", short: "Scope", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Ecosystem & Asset Coverage", evidence: "Supported chains and dApp standards (BTC-only vs EVM vs Multi-chain).", scale: "1: Single Chain → 3: Few Chains → 5: Broad Multi-Chain" },
-      { id: "C3", short: "UX", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Operational Friction & UX", evidence: "Setup clarity, firmware updates, backup checks, daily signing ergonomics.", scale: "1: High Friction → 3: Moderate → 5: Smooth Low-Error UX" },
-      { id: "C4", short: "Cost/Att.", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Cost & Supply Chain Verification", evidence: "Retail/DIY cost, tamper-evident packaging, genuine-device attestation.", scale: "1: Enterprise/Weak → 3: Mid → 5: Free/Low-Cost + Strong Attest." }
+      { id: "A1", short: "OpenSrc", pillar: "A", pillarName: "A. Security Architecture", name: "Source Code Transparency", evidence: "Open-source firmware, software, schematics, reproducible builds.", scale: "1: Closed → 3: Partial → 5: Fully Open + Reproducible", ref: "WalletScrutiny (Reproducibility)" },
+      { id: "A2", short: "Isolation", pillar: "A", pillarName: "A. Security Architecture", name: "Key Isolation & Hardware Security", evidence: "Secure Element (EAL5+/6+), dual-chip, tamper resistance, PIN protection.", scale: "1: OS Memory → 3: Enclave/Vault → 5: Audited SE / Stateless", ref: "Common Criteria (EAL5+/6+) · CCSS" },
+      { id: "A3", short: "AirGap", pillar: "A", pillarName: "A. Security Architecture", name: "Communication Attack Surface", evidence: "Signing transport vectors (always online vs USB/BLE vs QR/MicroSD).", scale: "1: Always Online → 3: USB/BLE → 5: Strictly Air-Gapped", ref: "CCSS (Key Storage) · NIST SP 800-57" },
+      { id: "A4", short: "ClearSign", pillar: "A", pillarName: "A. Security Architecture", name: "Signing Transparency (Clear Signing)", evidence: "Human-readable decoding on trusted screen; ABI decoding / tx simulation.", scale: "1: Blind Only → 3: Basic Clear → 5: Full Clear / Simulation", ref: "EIP-712 / ERC-7730 · ATT&CK T1566" },
+      { id: "A5", short: "Recovery", pillar: "A", pillarName: "A. Security Architecture", name: "Key Management & Recovery", evidence: "BIP-39 compliance, Passphrase (25th word), SLIP-39, PSBT/Multisig.", scale: "1: Proprietary → 3: BIP-39 → 5: BIP-39 + Passphrase + Multisig", ref: "BIP-39 / SLIP-39 / BIP-174 · CCSS" },
+      { id: "B1", short: "Incidents", pillar: "B", pillarName: "B. Trust & Track Record", name: "Historical Security Incidents", evidence: "Documented key leaks, supply-chain hacks, SDK/PII incidents & remediation.", scale: "1: Unmitigated Loss → 3: Adjacent/Patched → 5: Clean Record", ref: "CVE / NVD · ATT&CK T1195" },
+      { id: "B2", short: "Audits", pillar: "B", pillarName: "B. Trust & Track Record", name: "Independent Audits & Bounties", evidence: "Public third-party audit coverage and active bug bounty programs.", scale: "1: None → 3: Periodic Audits → 5: Continuous + Active Bounty", ref: "CCSS Aspect 8 (Security Audits)" },
+      { id: "B3", short: "Indep.", pillar: "B", pillarName: "B. Trust & Track Record", name: "Vendor Independence (Exit Risk)", evidence: "Survivability if vendor shuts down; 3rd-party open-source client support.", scale: "1: Hard Lock-in → 3: Seed Export → 5: Full 3rd-Party Interop", ref: "CCSS (Key Recovery / Continuity)" },
+      { id: "C1", short: "Privacy", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Privacy Posture", evidence: "Telemetry, default vendor RPC reliance, custom node / Tor / coin control.", scale: "1: Heavy Telemetry → 3: Opt-Out/RPC → 5: Zero Telemetry + Tor", ref: "Self-Sovereign Node / Tor Best Practice" },
+      { id: "C2", short: "Scope", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Ecosystem & Asset Coverage", evidence: "Supported chains and dApp standards (BTC-only vs EVM vs Multi-chain).", scale: "1: Single Chain → 3: Few Chains → 5: Broad Multi-Chain", ref: "Operational Scope (Contextual)" },
+      { id: "C3", short: "UX", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Operational Friction & UX", evidence: "Setup clarity, firmware updates, backup checks, daily signing ergonomics.", scale: "1: High Friction → 3: Moderate → 5: Smooth Low-Error UX", ref: "Usable Security / Error Prevention" },
+      { id: "C4", short: "Cost/Att.", pillar: "C", pillarName: "C. Privacy, Ops & UX", name: "Cost & Supply Chain Verification", evidence: "Retail/DIY cost, tamper-evident packaging, genuine-device attestation.", scale: "1: Enterprise/Weak → 3: Mid → 5: Free/Low-Cost + Strong Attest.", ref: "ATT&CK T1195 (Hardware Supply Chain)" }
     ];
 
+    // Toggle `verified: true` manually here as you verify additional baseline wallets.
     const BASELINE_WALLETS = [
-      { name: "Coldcard Mk4 / Q", type: "Hardware", cat: "H1", vendor: "Coinkite", scope: "Bitcoin-only", price: 189, s: [4,5,5,4,5, 5,4,5, 5,1,3,4], note: "Source-available firmware, dual SE, MicroSD/QR/NFC air-gap, Bitcoin-only, strong PSBT/multisig & Sparrow/Electrum interop, clean fund-loss record." },
-      { name: "Foundation Passport", type: "Hardware", cat: "H1", vendor: "Foundation Devices", scope: "Bitcoin-only", price: 199, s: [5,5,5,4,5, 5,4,5, 5,1,4,3], note: "Open-source firmware & hardware schematics, SE chip, QR/MicroSD air-gap, Bitcoin-only, polished keypad UX, ~$199-299." },
-      { name: "SeedSigner", type: "Hardware", cat: "H1", vendor: "Open-Source DIY", scope: "Bitcoin-only (Stateless)", price: 50, s: [5,4,5,4,5, 5,3,5, 5,1,2,5], note: "100% open-source DIY stateless RPi Zero signer (zero persistent key storage), QR air-gap, Bitcoin-only, high setup friction, ~$50 DIY BOM." },
+      { name: "Coldcard Mk4", type: "Hardware", cat: "H1", vendor: "Coinkite", scope: "Bitcoin-only", price: 178, verified: true, s: [4,5,5,4,5, 2,4,5, 5,1,3,4], note: "[Verified Dec 2026] ~$178; dual SE from two vendors, MicroSD/NFC/USB air-gap, source-available FW. Docked on B1 for July 2026 weak-RNG entropy flaw in FW <5.6.0 (~$89M-$130M swept; patched in v5.6.2+, requires seed rotation if generated on vulnerable FW; dice rolls unaffected)." },
+      { name: "Coldcard Q", type: "Hardware", cat: "H1", vendor: "Coinkite", scope: "Bitcoin-only", price: 249, verified: true, s: [4,5,5,4,5, 2,4,5, 5,1,4,4], note: "[Verified Dec 2026] ~$249; dual SE, full QWERTY keypad, built-in QR scanner, dual MicroSD, AAA battery option. Docked on B1 for July 2026 weak-RNG entropy flaw in FW <1.5.0Q (patched in v1.5.2Q+, requires seed migration for affected seeds)." },
+      { name: "Foundation Passport", type: "Hardware", cat: "H1", vendor: "Foundation Devices", scope: "Bitcoin-only", price: 199, verified: true, s: [5,5,5,4,5, 5,5,5, 5,1,4,3], note: "[Verified Dec 2026] $199 (Core/Batch 2; Passport Prime $349); open-source & reproducible FW/schematics, SE chip, QR/MicroSD air-gap, Keylabs audited, clean fund-loss record through 2026." },
+      { name: "SeedSigner", type: "Hardware", cat: "H1", vendor: "Open-Source DIY", scope: "Bitcoin-only (Stateless)", price: 50, verified: true, s: [5,4,5,4,5, 5,3,5, 5,1,2,5], note: "[Verified Dec 2026] ~$50 DIY BOM (RPi Zero 1.3 + LCD + camera); 100% open-source stateless RAM-only QR signer (zero persistent key storage), clean systemic record through 2026." },
       { name: "Krux", type: "Hardware", cat: "H1", vendor: "Open-Source DIY", scope: "Bitcoin-only", price: 40, s: [5,4,5,4,5, 5,3,5, 5,1,2,5], note: "100% open-source DIY stateless signer on K210 hardware, QR air-gap, Bitcoin-only, zero vendor lock-in, technical DIY setup, ~$30-50 BOM." },
-      { name: "Blockstream Jade / Plus", type: "Hardware", cat: "H1", vendor: "Blockstream", scope: "Bitcoin & Liquid", price: 65, s: [5,4,5,4,5, 5,4,5, 5,2,4,5], note: "Fully open-source firmware/hardware, virtual SE (blind oracle) on Jade + genuine SE option on Plus, QR/USB/BLE, Bitcoin & Liquid, ~$65-149." },
-      { name: "Keystone 3 Pro", type: "Hardware", cat: "H1", vendor: "Keystone", scope: "Multi-chain", price: 149, s: [4,5,5,4,5, 4,4,5, 4,4,4,4], note: "Open-source firmware (3 PCI SE chips), strictly QR/MicroSD air-gap, large screen with EVM/Solana/BTC clear signing, pairs with MetaMask/Rabby/Sparrow, ~$149." },
+      { name: "Blockstream Jade", type: "Hardware", cat: "H1", vendor: "Blockstream", scope: "Bitcoin & Liquid", price: 65, verified: true, s: [5,4,5,4,5, 5,4,5, 5,2,4,5], note: "[Verified Dec 2026] ~$65 ($64-$79); fully open-source ESP32 hardware/FW using open-source blind-oracle virtual SE (self-hostable), QR/USB/BLE, Bitcoin & Liquid." },
+      { name: "Blockstream Jade Plus", type: "Hardware", cat: "H1", vendor: "Blockstream", scope: "Bitcoin & Liquid", price: 149, verified: true, s: [5,4,5,4,5, 5,4,5, 5,2,5,4], note: "[Verified Dec 2026] $149 Plastic ($179 Aluminum); 1.9\" IPS display, built-in QR camera, MicroSD + USB/BLE, open-source blind-oracle virtual SE, Bitcoin & Liquid." },
+      { name: "Keystone 3 Pro", type: "Hardware", cat: "H1", vendor: "Keystone", scope: "Multi-chain", price: 149, verified: true, s: [4,5,5,4,5, 3,4,5, 4,4,4,3], note: "[Verified Dec 2026] $149; open-source FW, 3 PCI SE chips, strictly QR/MicroSD air-gap. Docked on B1/C4 for Oct 2026 website/analytics breach exposing customer PII & WebAuth device-attestation key (zero user keys/funds compromised; Keystone destroyed 18,835 unshipped devices and rotated key)." },
       { name: "AirGap Vault", type: "Hardware", cat: "H1", vendor: "Papers", scope: "Multi-chain", price: 0, s: [5,3,5,4,4, 5,4,4, 4,4,3,5], note: "Open-source app turning an old offline smartphone into a QR air-gapped signer; relies on phone OS enclave rather than dedicated HW SE; free." },
       { name: "Ellipal Titan 2.0 / Mini", type: "Hardware", cat: "H1", vendor: "Ellipal", scope: "Multi-chain", price: 169, s: [1,4,5,3,3, 4,2,2, 2,4,4,3], note: "Closed-source firmware, CC EAL5+ sealed metal body, QR-only air-gap, tied primarily to Ellipal companion app (high vendor dependency), limited public audits." },
-      { name: "Trezor (Safe 3 / Safe 5)", type: "Hardware", cat: "H2", vendor: "SatoshiLabs", scope: "Multi-chain (BTC-only opt.)", price: 119, s: [5,5,3,4,5, 4,5,5, 4,4,4,4], note: "Fully open-source firmware & NDA-free Optiga SE (fixes older Model One/T voltage-glitching risk), USB-C, SLIP-39 + BIP-39, broad 3rd-party support, ~$79-169." },
-      { name: "BitBox02 (Multi / BTC-only)", type: "Hardware", cat: "H2", vendor: "Shift Crypto", scope: "Multi-chain / BTC-only", price: 149, s: [5,5,3,4,5, 5,5,5, 5,3,4,4], note: "Open-source firmware, dual-chip (MCU + SE), USB-C + instant MicroSD backup, clean track record, strong audits, Swiss-made, ~$149." },
-      { name: "Ledger (Nano S+/X/Flex/Stax)", type: "Hardware", cat: "H2", vendor: "Ledger", scope: "Multi-chain", price: 149, s: [2,5,3,4,4, 2,4,4, 2,5,4,4], note: "Closed-source BOLOS/SE firmware, strong EAL5+/6+ SE, broad clear signing & ecosystem; docked on B1/C1 for 2020 PII breach, 2023 Connect Kit hack, and Recover controversy." },
+      { name: "Trezor Safe 3", type: "Hardware", cat: "H2", vendor: "SatoshiLabs", scope: "Multi-chain (BTC-only opt.)", price: 79, verified: true, s: [5,5,3,4,5, 4,5,5, 4,4,4,5], note: "[Verified Dec 2026] $79; fully open-source FW paired with NDA-free Infineon OPTIGA Trust M V3 (EAL6+) SE, USB-C, BIP-39 & SLIP-39 Shamir, broad 3rd-party support." },
+      { name: "Trezor Safe 5", type: "Hardware", cat: "H2", vendor: "SatoshiLabs", scope: "Multi-chain (BTC-only opt.)", price: 169, verified: true, s: [5,5,3,4,5, 4,5,5, 4,4,5,4], note: "[Verified Dec 2026] $169; open-source FW + EAL6+ NDA-free SE, color touchscreen + haptic feedback (Gorilla Glass 3), SLIP-39 multi-share & BIP-39, broad 3rd-party support." },
+      { name: "BitBox02 (Multi / BTC-only)", type: "Hardware", cat: "H2", vendor: "Shift Crypto", scope: "Multi-chain / BTC-only", price: 150, verified: true, s: [5,5,3,4,5, 5,5,5, 5,3,4,4], note: "[Verified Dec 2026] ~$150 (€149); dual-chip architecture (open-source MCU + ATECC608B SE for physical/PIN hardening without trusting SE with raw key), USB-C + instant MicroSD backup, clean record." },
+      { name: "Ledger Nano S Plus", type: "Hardware", cat: "H2", vendor: "Ledger", scope: "Multi-chain", price: 59, verified: true, s: [2,5,3,3,4, 2,4,4, 2,5,3,5], note: "[Verified Dec 2026] $59; EAL6+ SE, closed-source BOLOS FW, compact 2-button screen (smaller clear-signing area). Docked on B1/C1 for 2020 PII breach, 2023 Connect Kit supply-chain hack, and Recover controversy." },
+      { name: "Ledger Flex / Stax", type: "Hardware", cat: "H2", vendor: "Ledger", scope: "Multi-chain", price: 249, verified: true, s: [2,5,3,4,4, 2,4,4, 2,5,5,3], note: "[Verified Dec 2026] $249 Flex ($399 Stax); large E-Ink touchscreen for clear signing, EAL6+ SE, USB-C/BLE/NFC, closed-source BOLOS FW. Docked on B1/C1 for vendor PII/Connect Kit/Recover history." },
       { name: "OneKey (Classic 1S / Pro)", type: "Hardware", cat: "H2", vendor: "OneKey", scope: "Multi-chain", price: 149, s: [4,5,4,4,4, 4,4,4, 3,5,4,4], note: "Open-source firmware/app (EAL6+ SE), USB/BLE + QR air-gap on Pro, broad multi-chain support, pairs with MetaMask/Rabby/Sparrow, ~$99-278." },
       { name: "GridPlus Lattice1", type: "Hardware", cat: "H2", vendor: "GridPlus", scope: "Multi-chain (EVM focus)", price: 397, s: [3,5,3,5,4, 5,4,3, 3,4,4,2], note: "Strongest EVM clear-signing ABI display & physical tamper mesh + SafeCards; partially closed firmware, desktop-tethered Wi-Fi/Eth, high cost (~$397)." },
       { name: "SafePal (S1 / S1 Pro / X1)", type: "Hardware", cat: "H2", vendor: "SafePal", scope: "Multi-chain", price: 70, s: [2,4,4,3,3, 4,3,2, 2,5,4,4], note: "S1 is QR air-gapped (EAL5+ SE) & affordable (~$50-90), X1 is open-source BLE; S1 firmware closed-source and heavily tied to SafePal mobile app." },
       { name: "KeepKey", type: "Hardware", cat: "H2", vendor: "KeepKey / ShapeShift", scope: "Multi-chain", price: 78, s: [4,2,3,3,4, 3,3,4, 3,3,3,4], note: "Open-source Trezor-fork lineage, lacks Secure Element (vulnerable to physical chip extraction if stolen without passphrase), slower maintenance cadence, ~$78." },
       { name: "D'CENT Biometric", type: "Hardware", cat: "H2", vendor: "IoTrust", scope: "Multi-chain", price: 139, s: [1,4,3,3,3, 4,2,2, 2,4,4,3], note: "Closed-source firmware, EAL5+ SE with fingerprint reader, USB/BLE, reliant on D'CENT app, limited public audit transparency, ~$139." },
       { name: "SecuX (V20 / W20 / Shield Bio)", type: "Hardware", cat: "H2", vendor: "SecuX", scope: "Multi-chain", price: 129, s: [1,4,3,3,3, 4,2,2, 2,4,3,3], note: "Closed-source firmware, EAL5+ SE, USB/BLE, relies primarily on vendor app, limited independent open-source verifiability, ~$119-149." },
-      { name: "Tangem (2.0 / Ring)", type: "Hardware", cat: "H3", vendor: "Tangem", scope: "Multi-chain", price: 70, s: [2,5,4,1,2, 3,4,2, 3,5,5,4], note: "EAL6+ Samsung SE (audited), ultra-easy NFC tap UX, no screen (blind signing on phone), seedless default limits 3rd-party exit; Dec 2024 app seed-logging bug patched." },
+      { name: "Tangem (2.0 / Ring)", type: "Hardware", cat: "H3", vendor: "Tangem", scope: "Multi-chain", price: 70, verified: true, s: [2,4,4,1,2, 3,4,2, 3,5,5,4], note: "[Verified Dec 2026] ~$70; Samsung EAL6+ SE audited by Riscure (2023) & Cure53 (2026), no screen (blind signing). Noted: July 2026 Ledger Donjon physical laser fault-injection on SetPin (requires decapping/lab; unpatchable) + Oct 2026 3rd-party helpdesk PII breach (no funds lost)." },
       { name: "Satochip", type: "Hardware", cat: "H3", vendor: "Satochip", scope: "Multi-chain", price: 25, s: [5,5,4,1,4, 5,3,4, 4,3,3,5], note: "Fully open-source JavaCard NFC smartcard (EAL6+), works with Sparrow/Electrum/Seedkeeper, no on-card screen, very low cost (~$25)." },
       { name: "Keycard", type: "Hardware", cat: "H3", vendor: "Status", scope: "Ethereum / EVM", price: 29, s: [5,5,4,1,4, 5,4,4, 4,3,3,5], note: "Fully open-source NFC JavaCard (Status), EAL6+ SE, BIP-39 compatible, no screen (blind to card), ~$29." },
       { name: "TapSigner", type: "Hardware", cat: "H3", vendor: "Coinkite", scope: "Bitcoin", price: 29, s: [4,5,4,1,3, 5,3,4, 5,1,4,5], note: "Coinkite Bitcoin NFC card, works with Nunchuk/Sparrow, no screen, designed for quick tap signing & backup, ~$29." },
       { name: "Arculus Key Card", type: "Hardware", cat: "H3", vendor: "CompoSecure", scope: "Multi-chain", price: 99, s: [1,5,4,1,3, 4,3,2, 2,4,4,4], note: "Closed-source CompoSecure EAL6+ metal NFC card, 3FA mobile UX, no screen (blind signing), tied to Arculus app, ~$99." },
       { name: "Bitkey", type: "Hardware", cat: "H4", vendor: "Block", scope: "Bitcoin", price: 150, s: [4,4,3,1,4, 5,4,3, 3,1,5,3], note: "Block's 2-of-3 Bitcoin multisig (biometric pebble + mobile + cloud server); open-source app/FW, no screen on device, emergency recovery kit mitigates vendor exit, ~$150." },
       { name: "Cypherock X1", type: "Hardware", cat: "H4", vendor: "Cypherock", scope: "Multi-chain", price: 159, s: [4,5,3,4,4, 5,4,3, 4,4,3,3], note: "Splits keys via Shamir across 1 vault + 4 EAL6+ NFC cards (no seed paper needed), audited by Keylabs, OLED screen, ~$159." },
-      { name: "Rabby Wallet", type: "Software", cat: "S1", vendor: "DeBank", scope: "Ethereum / EVM", price: 0, s: [5,2,1,5,4, 5,4,5, 3,4,5,5], note: "Open-source (DeBank), industry-leading pre-sign transaction simulation & scam risk alerts, seamless hardware wallet pairing, EVM-focused, free." },
+      { name: "Rabby Wallet", type: "Software", cat: "S1", vendor: "DeBank", scope: "Ethereum / EVM", price: 0, verified: true, s: [5,2,1,5,4, 4,5,5, 3,4,5,5], note: "[Verified Dec 2026] Free, open-source; repeat audits by Least Authority & SlowMist (2024-2026), top EVM tx simulation & HW pairing. Narrow extension signature-extraction flaw quietly patched Aug 2026 before active exploitation." },
       { name: "Frame", type: "Software", cat: "S1", vendor: "Frame", scope: "Ethereum / EVM", price: 0, s: [5,2,1,4,4, 5,4,5, 5,3,4,5], note: "Open-source OS-native desktop EVM signer; isolates signing from browser extension attack surface, custom RPC/node support, strong HW pairing, free." },
-      { name: "MetaMask", type: "Software", cat: "S1", vendor: "Consensys", scope: "EVM (+ Snaps)", price: 0, s: [4,2,1,3,4, 4,5,5, 2,5,4,5], note: "Source-available (Consensys), widest dApp & Snaps compatibility, strong audits/bounties; default Infura RPC IP/metadata collection lowers privacy score." },
+      { name: "MetaMask", type: "Software", cat: "S1", vendor: "Consensys", scope: "EVM (+ Snaps)", price: 0, verified: true, s: [4,2,1,3,4, 4,5,5, 2,5,4,5], note: "[Verified Dec 2026] Free, source-available; widest dApp & Snaps compatibility, strong audits/bounties, pairs cleanly with air-gapped/USB hardware wallets; default Infura RPC lowers privacy." },
       { name: "Brave Wallet", type: "Software", cat: "S1", vendor: "Brave", scope: "Multi-chain", price: 0, s: [5,2,1,3,4, 5,4,5, 4,4,4,5], note: "Open-source, built natively into Brave browser (reduces extension spoofing/phishing risk), EVM/Solana/BTC support, HW wallet pairing, free." },
       { name: "Taho", type: "Software", cat: "S1", vendor: "Community DAO", scope: "Ethereum / EVM", price: 0, s: [5,2,1,3,4, 5,4,5, 4,3,3,5], note: "Fully open-source, community-owned EVM extension with privacy focus; smaller dev velocity and ecosystem reach than MetaMask/Rabby." },
       { name: "Rainbow", type: "Software", cat: "S1", vendor: "Rainbow", scope: "Ethereum / EVM", price: 0, s: [5,2,1,4,3, 5,4,5, 3,4,5,5], note: "Open-source EVM wallet with polished mobile/extension UX, tx previews, and hardware wallet support, free." },
@@ -802,7 +810,7 @@
       { name: "Tonkeeper", type: "Software", cat: "S2", vendor: "Ton Apps", scope: "TON", price: 0, s: [5,2,1,3,3, 5,4,4, 3,1,5,5], note: "Open-source flagship TON wallet, supports Tonkeeper Signer (offline phone air-gap option), single-ecosystem, free." },
       { name: "Eternl / Lace / Yoroi", type: "Software", cat: "S2", vendor: "Various", scope: "Cardano", price: 0, s: [4,2,1,3,4, 5,4,5, 3,1,4,5], note: "Cardano ecosystem wallets (Lace/Yoroi open-source, Eternl closed); strong HW wallet pairing & staking support, free." },
       { name: "Leather / Xverse / UniSat", type: "Software", cat: "S2", vendor: "Various", scope: "Bitcoin Ordinals / Stacks", price: 0, s: [4,2,1,3,3, 4,3,4, 3,2,4,5], note: "Bitcoin Ordinals/Runes/Stacks wallets (Leather open-source, Xverse/UniSat partial/closed); UTXO-protection against spending inscriptions, free." },
-      { name: "Sparrow Wallet", type: "Software", cat: "S3", vendor: "Craig Raw", scope: "Bitcoin (PSBT / HW Coord)", price: 0, s: [5,2,2,5,5, 5,4,5, 5,1,4,5], note: "Gold-standard open-source Bitcoin desktop coordinator; reproducible builds, full PSBT/multisig/UTXO control, custom node + Tor, pairs with virtually every HW wallet." },
+      { name: "Sparrow Wallet", type: "Software", cat: "S3", vendor: "Craig Raw", scope: "Bitcoin (PSBT / HW Coord)", price: 0, verified: true, s: [5,2,2,5,5, 5,4,5, 5,1,4,5], note: "[Verified Dec 2026] Free, open-source Bitcoin desktop coordinator; v2.5.4 (Aug 2026) major security hardening release (Electrum verification, anti-klepto hardening, log scrubbing). Standalone Vault capped at 3.00 — pair with a HW signer." },
       { name: "Bitcoin Core", type: "Software", cat: "S3", vendor: "Bitcoin Core", scope: "Bitcoin (Full Node)", price: 0, s: [5,2,1,4,4, 5,5,5, 5,1,2,5], note: "Reference full validating node & wallet; highest verification/privacy assurance, high disk/UX overhead, free." },
       { name: "Electrum", type: "Software", cat: "S3", vendor: "Electrum Tech", scope: "Bitcoin (SPV / HW)", price: 0, s: [5,2,2,4,5, 4,4,5, 5,1,3,5], note: "Open-source veteran Bitcoin SPV wallet, PSBT/multisig/HW support, Tor/custom server; past phishing-update UX issue (fixed years ago), free." },
       { name: "Specter Desktop", type: "Software", cat: "S3", vendor: "Specter Solutions", scope: "Bitcoin Multisig / Node", price: 0, s: [5,2,2,4,5, 5,3,5, 5,1,3,5], note: "Open-source Bitcoin Core multisig coordinator for hardware wallets, privacy-first, free." },
@@ -814,7 +822,7 @@
       { name: "Feather Wallet", type: "Software", cat: "S4", vendor: "Feather", scope: "Monero", price: 0, s: [5,2,1,4,4, 5,4,5, 5,1,4,5], note: "Fully open-source Monero desktop wallet (Electrum-style), reproducible builds, Tor routing, Ledger/Trezor pairing, free." },
       { name: "Exodus", type: "Software", cat: "S4", vendor: "Exodus Movement", scope: "Multi-chain", price: 0, s: [1,2,1,3,3, 4,2,4, 2,5,5,5], note: "Closed-source multi-asset wallet with slick beginner UX and Trezor integration; no full public audits, closed code prevents verification, free." },
       { name: "Atomic Wallet", type: "Software", cat: "S4", vendor: "Atomic", scope: "Multi-chain", price: 0, s: [1,2,1,2,3, 1,1,4, 2,5,4,5], note: "Closed-source multi-asset wallet; docked heavily on B1/B2 for June 2023 catastrophic exploit (>$100M stolen from users with opaque root-cause disclosure), free." },
-      { name: "Safe (Gnosis Safe)", type: "Software", cat: "S5", vendor: "Safe", scope: "EVM (M-of-N Multisig)", price: 0, s: [5,4,2,4,5, 4,5,5, 3,4,3,5], note: "Open-source, formally verified EVM M-of-N multisig standard; A2=4 with HW signers; B1=4 noting UI-targeted supply-chain risk (e.g., 2025 Bybit UI exploit; contracts intact)." },
+      { name: "Safe (Gnosis Safe)", type: "Software", cat: "S5", vendor: "Safe", scope: "EVM (M-of-N Multisig)", price: 0, verified: true, s: [5,4,2,4,5, 4,5,5, 3,4,3,5], note: "[Verified Dec 2026] Free (gas); open-source, formally audited EVM M-of-N multisig standard. Core contracts intact; B1=4 reflects ecosystem UI/module supply-chain risks (2025-2026) when paired with 3rd-party plugins." },
       { name: "Squads", type: "Software", cat: "S5", vendor: "Squads", scope: "Solana (M-of-N Multisig)", price: 0, s: [5,4,2,4,5, 5,5,4, 3,2,4,5], note: "Open-source, formally audited Solana M-of-N multisig standard (v4), strong treasury & spending-limit controls, free (gas only)." },
       { name: "Argent", type: "Software", cat: "S5", vendor: "Argent", scope: "Starknet / EVM", price: 0, s: [5,3,1,4,4, 5,5,4, 3,2,5,5], note: "Open-source smart contract wallet (Starknet / EVM) with guardian social recovery, daily limits, and strong audits, free." },
       { name: "Ambire Wallet", type: "Software", cat: "S5", vendor: "Ambire", scope: "EVM (Smart Account)", price: 0, s: [5,3,1,4,4, 5,4,4, 3,4,4,5], note: "Open-source EVM smart contract account + EOA hybrid with tx simulation, gas abstraction, and HW signer pairing, free." },
@@ -954,9 +962,12 @@
         const pB = weightedSlice(s, m, 5, 8);
         const pC = weightedSlice(s, m, 8, 12);
         const secAB = (0.50 * pA + 0.35 * pB) / 0.85;
-        const vault = wV[0] * pA + wV[1] * pB + wV[2] * pC;
+        const rawVault = wV[0] * pA + wV[1] * pB + wV[2] * pC;
+        // Non-compensatory security gate: standalone hot software keys (A2 <= 2) cap at 3.00 for Cold Vault
+        const vaultCapped = s[1] <= 2 && rawVault > 3.00;
+        const vault = vaultCapped ? 3.00 : rawVault;
         const burner = wB[0] * pA + wB[1] * pB + wB[2] * pC;
-        return { ...w, id: idx, s, price, note, pA, pB, pC, secAB, vault, burner, modified };
+        return { ...w, id: idx, s, price, note, pA, pB, pC, secAB, rawVault, vault, vaultCapped, burner, modified, verified: Boolean(w.verified && !modified) };
       });
     }
 
@@ -1022,7 +1033,7 @@
       const sb = document.getElementById("stackBurnerSel");
 
       const prevRP = rp.value || "BitBox02 (Multi / BTC-only)";
-      const prevRC = rc.value || "Ledger (Nano S+/X/Flex/Stax)";
+      const prevRC = rc.value || "Ledger Nano S Plus";
       const prevSV = sv.value || "BitBox02 (Multi / BTC-only)";
       const prevSB = sb.value || "Rabby Wallet";
 
@@ -1104,10 +1115,10 @@
         return state.mult[i] === 0 ? 0.15 : (0.35 + 0.65 * (effWeights[i] / maxEff));
       }
 
-      document.getElementById("radarTitle").textContent = w1.name;
+      document.getElementById("radarTitle").innerHTML = `${w1.name} ${w1.verified ? '<span class="badge badge-ver">✓ Verified Dec 2026</span>' : ''}`;
       document.getElementById("radarSub").textContent = `${w1.type} · ${w1.cat} · ${w1.vendor} · ${w1.scope}${w1.type === "Hardware" ? ` · $${w1.price}` : ""}`;
       document.getElementById("radarScoreBadges").innerHTML = `
-        <span class="score-pill ${scoreClass(w1.vault)}">Vault ${w1.vault.toFixed(2)}</span>
+        <span class="score-pill ${scoreClass(w1.vault)}" title="${w1.vaultCapped ? `Capped at 3.00 (raw ${w1.rawVault.toFixed(2)}): A2 Key Isolation ≤ 2 — pair with a HW signer for Cold Vault` : 'Vault Score'}">Vault ${w1.vault.toFixed(2)}${w1.vaultCapped ? ' (Cap)' : ''}</span>
         <span class="score-pill ${scoreClass(w1.burner)}">Burner ${w1.burner.toFixed(2)}</span>
       `;
       document.getElementById("deleteCustomBtn").style.display = w1.isCustom ? "inline-block" : "none";
@@ -1241,10 +1252,10 @@
 
       const seen = new Map();
       const highlightNames = new Set([
-        "BitBox02 (Multi / BTC-only)", "Blockstream Jade / Plus", "Foundation Passport",
-        "Coldcard Mk4 / Q", "Trezor (Safe 3 / Safe 5)", "Keystone 3 Pro", "Ledger (Nano S+/X/Flex/Stax)",
-        "Tangem (2.0 / Ring)", "Rabby Wallet", "MetaMask", "Sparrow Wallet", "Safe (Gnosis Safe)",
-        "Phantom", "Atomic Wallet", "Trust Wallet", "Zengo", "Fireblocks"
+        "BitBox02 (Multi / BTC-only)", "Blockstream Jade", "Blockstream Jade Plus", "Foundation Passport",
+        "Coldcard Mk4", "Coldcard Q", "Trezor Safe 3", "Trezor Safe 5", "Keystone 3 Pro",
+        "Ledger Nano S Plus", "Ledger Flex / Stax", "Tangem (2.0 / Ring)", "Rabby Wallet",
+        "MetaMask", "Sparrow Wallet", "Safe (Gnosis Safe)", "Phantom", "Atomic Wallet", "Trust Wallet", "Zengo", "Fireblocks"
       ]);
 
       wallets.forEach(w => {
@@ -1559,12 +1570,12 @@
       const tbody = document.getElementById("catalogBody");
       tbody.innerHTML = list.map(w => `
         <tr class="wallet-row" data-wname="${encodeURIComponent(w.name)}">
-          <td><strong>${w.name}</strong> ${w.isCustom ? '<span class="badge badge-custom">Custom</span>' : (w.modified ? '<span class="badge badge-mod">Edited</span>' : '')}<div style="font-size:0.75rem;color:var(--text-muted)">${w.vendor}</div></td>
+          <td><strong>${w.name}</strong> ${w.verified ? '<span class="badge badge-ver">✓ Verified</span>' : ''} ${w.isCustom ? '<span class="badge badge-custom">Custom</span>' : (w.modified ? '<span class="badge badge-mod">Edited</span>' : '')}<div style="font-size:0.75rem;color:var(--text-muted)">${w.vendor}</div></td>
           <td><span class="badge ${w.type === "Hardware" ? "badge-hw" : "badge-sw"}">${w.type}</span></td>
           <td><span class="code-tag">${w.cat}</span></td>
           <td>${w.scope}</td>
           <td>${w.pA.toFixed(2)}</td><td>${w.pB.toFixed(2)}</td><td>${w.pC.toFixed(2)}</td>
-          <td><span class="score-pill ${scoreClass(w.vault)}">${w.vault.toFixed(2)}</span></td>
+          <td><span class="score-pill ${scoreClass(w.vault)}" title="${w.vaultCapped ? `Capped at 3.00 (raw ${w.rawVault.toFixed(2)}): hot software key (A2 ≤ 2)` : ''}">${w.vault.toFixed(2)}</span>${w.vaultCapped ? '<span class="badge-cap" title="Standalone Cold Vault capped at 3.00 (A2 ≤ 2)">Cap</span>' : ''}</td>
           <td><span class="score-pill ${scoreClass(w.burner)}">${w.burner.toFixed(2)}</span></td>
           <td><button type="button" class="open-radar-btn" data-wname="${encodeURIComponent(w.name)}" style="padding:4px 8px;font-size:0.76rem;">Radar / Edit</button></td>
         </tr>
@@ -1641,7 +1652,7 @@
     sxSel.value = "pC"; sySel.value = "pA";
 
     document.getElementById("rubricBody").innerHTML = CRITERIA.map(c => `
-      <tr><td><span class="code-tag">${c.id}</span></td><td>${c.pillarName}</td><td><strong>${c.name}</strong></td><td>${c.evidence}</td><td>${c.scale}</td></tr>
+      <tr><td><span class="code-tag">${c.id}</span></td><td>${c.pillarName}</td><td><strong>${c.name}</strong></td><td>${c.evidence}</td><td>${c.scale}</td><td><span class="code-tag">${c.ref}</span></td></tr>
     `).join("");
 
     ["radarPrimary", "radarCompare", "radarWeightMode"].forEach(id => {

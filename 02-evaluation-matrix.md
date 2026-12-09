@@ -10,24 +10,24 @@
 ### Pillar A: Security Architecture & Cryptography
 *Evaluates how private keys are generated, isolated, signed with, and backed up.*
 
-| ID | Criterion | What We Measure (Factual Evidence) | Scale / Options |
-| :--- | :--- | :--- | :--- |
-| **A1** | **Source Code Transparency** | Are firmware, software, and hardware schematics open-source? Are builds reproducible? | `1` Closed-source → `3` Partial (app open, SE closed) → `5` Fully open-source + reproducible builds |
-| **A2** | **Key Isolation & Hardware Security** | Secure Element (EAL5+/6+), dual-chip architecture, physical tamper resistance, PIN brute-force protection. *(N/A or baseline 1 for pure software wallets)* | `1` General OS memory → `3` OS enclave/encrypted vault → `5` Audited Secure Element / Stateless air-gap |
-| **A3** | **Communication Attack Surface** | Attack vectors exposed during signing (USB data, Bluetooth, Wi-Fi, NFC, QR, MicroSD). | `1` Always online → `3` USB/BLE connected → `5` Strictly air-gapped (QR / MicroSD only) |
-| **A4** | **Signing Transparency (Clear Signing)** | Ability to decode and display human-readable transaction/contract details on a trusted screen before approval; transaction simulation support. | `1` Blind signing only → `3` Basic transfers clear, DeFi blind → `5` Full clear signing / ABI decoding / simulation |
-| **A5** | **Key Management & Recovery Standards** | BIP-39 standard compliance, Passphrase ("25th word") support, SLIP-39 / Shamir, PSBT / Multisig compatibility, duress PIN. | `1` Proprietary/non-exportable → `3` Standard BIP-39 → `5` Standard + Passphrase + Multisig/PSBT |
+| ID | Criterion | What We Measure (Factual Evidence) | Scale / Options | Reference Standard / Mapping |
+| :--- | :--- | :--- | :--- | :--- |
+| **A1** | **Source Code Transparency** | Are firmware, software, and hardware schematics open-source? Are builds reproducible? | `1` Closed-source → `3` Partial (app open, SE closed) → `5` Fully open-source + reproducible builds | **WalletScrutiny** (Reproducibility) |
+| **A2** | **Key Isolation & Hardware Security** | Secure Element (EAL5+/6+), dual-chip architecture, physical tamper resistance, PIN brute-force protection. | `1` General OS memory → `3` OS enclave/encrypted vault → `5` Audited Secure Element / Stateless air-gap | **Common Criteria (EAL5+/6+)** · **CCSS** |
+| **A3** | **Communication Attack Surface** | Attack vectors exposed during signing (USB data, Bluetooth, Wi-Fi, NFC, QR, MicroSD). | `1` Always online → `3` USB/BLE connected → `5` Strictly air-gapped (QR / MicroSD only) | **CCSS (Key Storage)** · **NIST SP 800-57** |
+| **A4** | **Signing Transparency (Clear Signing)** | Ability to decode and display human-readable transaction/contract details on a trusted screen before approval; transaction simulation support. | `1` Blind signing only → `3` Basic transfers clear, DeFi blind → `5` Full clear signing / ABI decoding / simulation | **EIP-712 / ERC-7730** · **ATT&CK `T1566`** |
+| **A5** | **Key Management & Recovery Standards** | BIP-39 standard compliance, Passphrase ("25th word") support, SLIP-39 / Shamir, PSBT / Multisig compatibility, duress PIN. | `1` Proprietary/non-exportable → `3` Standard BIP-39 → `5` Standard + Passphrase + Multisig/PSBT | **BIP-39 / SLIP-39 / BIP-174** · **CCSS** |
 
 ---
 
 ### Pillar B: Trust Model & Security Track Record
 *Evaluates historical resilience, independent verification, and vendor lock-in risk.*
 
-| ID | Criterion | What We Measure (Factual Evidence) | Scale / Options |
-| :--- | :--- | :--- | :--- |
-| **B1** | **Historical Security Incidents** | Documented key-extraction flaws, supply-chain compromises, companion SDK hacks, or customer PII leaks—and quality of vendor response. | `1` Unmitigated fund-loss exploit → `3` Minor/adjacent incident (PII or UI) patched → `5` Clean long-term track record |
-| **B2** | **Independent Audits & Bug Bounties** | Frequency and scope of public third-party security audits; active public bug bounty program. | `1` No public audits → `3` Periodic audits → `5` Continuous audits + active public bounty |
-| **B3** | **Vendor Independence (Exit Risk)** | Can funds be recovered and transacted if the vendor disappears tomorrow? Does it work with 3rd-party open-source interfaces (e.g., Sparrow, Rabby)? | `1` Hard vendor lock-in → `3` Seed exportable, app required → `5` Fully interoperable with 3rd-party clients |
+| ID | Criterion | What We Measure (Factual Evidence) | Scale / Options | Reference Standard / Mapping |
+| :--- | :--- | :--- | :--- | :--- |
+| **B1** | **Historical Security Incidents** | Documented key-extraction flaws, supply-chain compromises, companion SDK hacks, or customer PII leaks—and quality of vendor response. | `1` Unmitigated fund-loss exploit → `3` Minor/adjacent incident (PII or UI) patched → `5` Clean long-term track record | **CVE / NVD** · **ATT&CK `T1195`** |
+| **B2** | **Independent Audits & Bug Bounties** | Frequency and scope of public third-party security audits; active public bug bounty program. | `1` No public audits → `3` Periodic audits → `5` Continuous audits + active public bounty | **CCSS Aspect 8 (Security Audits)** |
+| **B3** | **Vendor Independence (Exit Risk)** | Can funds be recovered and transacted if the vendor disappears tomorrow? Does it work with 3rd-party open-source interfaces (e.g., Sparrow, Rabby)? | `1` Hard vendor lock-in → `3` Seed exportable, app required → `5` Fully interoperable with 3rd-party clients | **CCSS (Key Recovery / Continuity)** |
 
 ---
 
@@ -52,6 +52,8 @@ Because a **Vault** (offline long-term storage) and a **Burner** (daily active W
 | **A. Security Architecture & Cryptography** | **50%** | **30%** |
 | **B. Trust Model & Track Record** | **35%** | **20%** |
 | **C. Privacy, Operations & Usability** | **15%** | **50%** |
+
+> **Non-Compensatory Vault Security Gate:** Any standalone wallet with `A2 (Key Isolation) ≤ 2` (hot software keys stored on general-purpose OS/browser memory) is **capped at `3.00`** for standalone Cold Vault scoring so free/open-source UX cannot mask the absence of hardware isolation. Its **Burner Score** is uncapped.
 
 ---
 

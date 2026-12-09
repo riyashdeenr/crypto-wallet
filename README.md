@@ -6,6 +6,19 @@
 
 ---
 
+## Methodology: Contextual Security Evaluation (MCDA)
+
+This project is a **Threat-Informed Contextual Security Scorecard** built on **Multi-Criteria Decision Analysis (MCDA)**—the same **Base vs. Environmental** prioritization model used in **CVSS** and OT/ICS Risk-Based Vulnerability Management (RBVM):
+
+* **Base Layer (12 Factual Criteria, `A1–C4`):** Objective, inherent properties of each wallet scored `1–5` (e.g., open-source status, Secure Element isolation, air-gap transport, clear signing, historical incidents).
+* **Environmental / Stakeholder Layer (Role Weights & `0x–3x` Multipliers):** Because no single score fits every user, the lab re-weights those same factual Base scores against your specific context—**Cold Vault** vs. **Daily Burner**, plus optional `0x–3x` sub-criterion multipliers (e.g., Bitcoin-Only Purist vs. DeFi Power User).
+* **Non-Compensatory Vault Security Gate (`≤ 3.00` Cap):** In risk engineering, strong UX or free open-source software cannot compensate for missing hardware key isolation. Therefore, any standalone wallet with **`A2 (Key Isolation) ≤ 2`** (hot software keys stored in general OS/browser memory) is **capped at `3.00` for standalone Cold Vault scoring** (marked with a `Cap` badge). Its full **Burner Score** is unaffected, and pairing it with a Hardware Signer in **Tab 4 (Paired-Stack Simulator)** shows the combined 2-wallet strength.
+* **Framework Alignment & Verification:** Criteria and attack vectors are mapped to **WalletScrutiny**, **Common Criteria (ISO/IEC 15408)**, **CCSS**, **NIST SP 800-57**, **EIP-712/ERC-7730**, and **MITRE ATT&CK** (`T1566`, `T1555`, `T1195`, `T1200`). **17 flagship wallets** are live-verified as of **Dec 2026** (`✓ Verified` badge); maintainers can manually toggle `verified: true` in `BASELINE_WALLETS` inside `index.html` as additional entries are audited.
+
+*(Note: This is a structured comparative evaluation scorecard rather than a formal STRIDE/DFD threat model for a single system.)*
+
+---
+
 ## How to Use the Interactive Visual Lab (`index.html`)
 
 The dashboard is a **zero-backend, client-side security lab**. Any visitor can customize scores, weights, prices, notes, or add new wallets—changes stay private in your own browser (`localStorage`) and never affect anyone else.
@@ -50,10 +63,10 @@ Suppose you interact with complex EVM smart contracts daily: you are terrified o
 * In Tab 6 (**Advanced Multipliers**), set **`A4 Clear Signing = 3x (Critical)`** and **`A3 Air-Gap = 0.5x (Low)`**.
 * Immediately, wallets with strong transaction decoding/simulation (**GridPlus Lattice1**, **Rabby Wallet**, **Keystone 3 Pro**) rise in your rankings, while screenless NFC cards (`A4 = 1`) drop sharply—without altering any underlying factual scores.
 
-#### Example 3: Why One Wallet Gets Two Scores (Vault vs. Burner)
-* **Vault Profile (Cold Storage):** `50% Pillar A (Security) + 35% Pillar B (Trust) + 15% Pillar C (Ops/UX)`
-* **Burner Profile (Active Daily):** `30% Pillar A (Security) + 20% Pillar B (Trust) + 50% Pillar C (Ops/UX)`
-* As a result, an air-gapped hardware signer like **Coldcard** scores **4.42 Vault / 3.94 Burner**, while an EVM browser wallet like **Rabby** scores **3.97 Vault / 4.08 Burner**—highlighting why pairing **1 Hardware Vault + 1 Software Burner** (testable in **Tab 4**) beats trying to force one wallet to do both jobs.
+#### Example 3: Why One Wallet Gets Two Scores (Vault vs. Burner) + The Security Gate
+* **Vault Profile (Cold Storage):** `50% Pillar A (Security) + 35% Pillar B (Trust) + 15% Pillar C (Ops/UX)` — with a **non-compensatory `3.00` cap** if `A2 (Key Isolation) ≤ 2`.
+* **Burner Profile (Active Daily):** `30% Pillar A (Security) + 20% Pillar B (Trust) + 50% Pillar C (Ops/UX)`.
+* As a result, an open-source hardware signer like **BitBox02** or **Foundation Passport** scores **4.55 / 4.58 Vault**, while an EVM browser wallet like **Rabby** is capped at **3.00 (Cap) standalone Vault** yet leads software wallets at **4.02 Burner**—highlighting why pairing **1 Hardware Vault + 1 Software Burner** (testable in **Tab 4**) beats trying to force one wallet to do both jobs.
 
 ---
 
